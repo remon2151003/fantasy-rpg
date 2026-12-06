@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#182238">
+<title>ゲームタイトル | Fantasy RPG</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="logo">✧ ゲームタイトル ✧</div>
+<div class="subtitle">シンプル操作で楽しむファンタジーRPG</div>
+</header>
+<section id="accountGate" class="account-gate" hidden>
+  <div class="account-card">
+    <h2>🔐 冒険者アカウント</h2>
+    <p id="accountIntro">登録済みの名前とパスワードでログインします。</p>
+    <div class="account-modes">
+      <button type="button" data-account-mode="login" class="active">ログイン</button>
+      <button type="button" data-account-mode="register">新規登録</button>
+      <button type="button" data-account-mode="recover">復旧</button>
+    </div>
+    <form id="accountForm">
+      <label for="accountName">プレイヤー名（3〜20文字）</label>
+      <input id="accountName" autocomplete="username" maxlength="20" required placeholder="冒険者の名前">
+      <label for="accountPassword">パスワード（10文字以上）</label>
+      <input id="accountPassword" type="password" autocomplete="current-password" minlength="10" required placeholder="パスワード">
+      <div id="recoveryWrap" hidden><label for="recoveryCode">復旧コード</label><input id="recoveryCode" autocomplete="off" placeholder="登録時に発行されたコード"></div>
+      <button id="accountSubmit" type="submit" class="account-submit">ログイン</button>
+    </form>
+    <p id="accountStatus" class="account-status" role="status"></p>
+    <div id="recoveryNotice" class="recovery-notice" hidden>
+      <strong>この復旧コードを必ず控えてください</strong>
+      <code id="recoveryCodeValue"></code>
+      <p>このコードは再表示できません。スクリーンショットや安全な場所への保管をおすすめします。</p>
+    </div>
+    <button id="recoveryAcknowledge" type="button" hidden>復旧コードを控えました。ゲームを始める</button>
+  </div>
+</section>
+<main class="wrap">
+<section id="home" class="page active">
+<div class="hero">
+<h2>🏠 冒険者のホーム</h2>
+<p>ここを拠点に、準備を整えて冒険へ出発しよう。</p>
+<div class="stats">
+<div class="stat"><small>冒険者レベル</small><b id="lv">1</b></div>
+<div class="stat"><small>所持ゴールド</small><b id="gold">30 G</b></div>
+<div class="stat"><small>討伐数</small><b id="kills">0</b></div>
+</div>
+</div>
+<div class="card">
+<div class="row"><h3>冒険者ステータス</h3><span class="tag" id="weaponTag">木の剣</span></div>
+<div class="row"><b>HP</b><span id="hpText">100 / 100</span></div>
+<div class="bar"><span id="hpBar" style="width:100%"></span></div>
+<div class="row"><b>EXP</b><span id="xpText">0 / 30</span></div>
+<div class="bar xp"><span id="xpBar" style="width:0%"></span></div>
+<div class="stats">
+<div class="stat"><small>攻撃力</small><b id="atk">10</b></div>
+<div class="stat"><small>防御力</small><b id="def">3</b></div>
+<div class="stat"><small>会心率</small><b id="crit">5%</b></div>
+</div>
+</div>
+<div class="card">
+<div class="card">
+<h3>🏡 ホームの施設</h3>
+<div class="item"><div><div class="itemname">🛏️ 休息の間</div><div class="muted">10Gを支払ってHPを全回復する。</div></div><span class="tag">利用可能</span></div>
+<div class="notice">現在のHP：<b id="restHpText">100 / 100</b><br>休息費用：10 G</div>
+<button id="restButton" onclick="restAtHome()" style="width:100%;margin-top:10px">🛏️ 休息する（10 G）</button>
+<div class="item" style="margin-top:12px"><div><div class="itemname">🐾 相棒の部屋</div><div class="muted">相棒の仲間化・育成機能を追加予定。</div></div><span class="tag">準備中</span></div>
+</div>
+<div class="card">
+<h3>冒険のヒント</h3>
+<p class="muted">敵を倒して薬草を集め、回復薬を製作しよう。鉱脈には石・鉄・金・ダイヤのゴーレムが潜んでいる。ごくまれにレインボーゴーレムも出現する。</p>
+</div>
+</section>
+<section id="battle" class="page">
+<div class="hero"><h2 id="areaTitle">🌿 はじまりの草原</h2><p id="areaDesc">草原に現れる魔物を討伐しよう。</p></div>
+<div class="card">
+<div class="row"><h3>🛡️ 冒険者ステータス</h3><span class="tag" id="battleWeapon">木の剣</span></div>
+<div class="row"><b>Lv.<span id="battleLv">1</span></b><span class="muted">冒険者</span></div>
+<div class="row"><b>HP</b><span id="battleHpText">100 / 100</span></div>
+<div class="bar"><span id="battleHpBar" style="width:100%"></span></div>
+<div class="row"><b>EXP</b><span id="battleXpText">0 / 30</span></div>
+<div class="bar xp"><span id="battleXpBar" style="width:0%"></span></div>
+<div class="stats"><div class="stat"><small>攻撃力</small><b id="battleAtk">10</b></div><div class="stat"><small>防御力</small><b id="battleDef">3</b></div><div class="stat"><small>会心率</small><b id="battleCrit">5%</b></div></div>
+</div>
+<div class="card">
+<div class="row"><h3>遭遇したモンスター</h3><span class="tag" id="enemyLevel">Lv.1</span></div>
+<div class="enemy"><div class="monster" id="enemyEmoji">🟢</div><div class="enemyinfo"><strong id="enemyName">スライム</strong><div class="muted" id="enemyDesc">ぷるぷるした小さな魔物</div><div class="row"><small>HP</small><small id="enemyHpText">24 / 24</small></div><div class="bar"><span id="enemyHpBar" style="width:100%"></span></div></div></div>
+<div class="actions"><button id="attackBtn" onclick="playerAttack()">⚔️ 攻撃</button><button class="secondary" id="consumableToggleBtn" onclick="toggleBattleConsumables()">🧪 消耗品を使用</button></div>
+<div class="notice" id="battleHint">敵を倒すか敗北すると、10秒後に次のモンスターが自動で現れるよ。</div>
+</div>
+<div class="card" id="battleConsumablesPanel" hidden><div class="row"><h3>🧪 消耗品を使用</h3><span class="tag">戦闘用</span></div><div id="battleConsumables"></div><div class="muted">アイテムを使用すると、敵が生存している場合は反撃してくるよ。</div></div>
+<div class="card"><h3>⚔️ 戦闘ログ</h3><div class="log" id="battleLog"></div></div>
+</section>
+<section id="inventory" class="page">
+<div class="hero"><h2>🎒 アイテムバッグ</h2><p>カテゴリや検索を使って、持ち物を整理しよう。</p></div>
+<div class="card"><h3>📦 アイテム一覧</h3>
+<div class="item-toolbar"><input id="inventorySearch" class="item-search" type="search" placeholder="🔍 アイテム名で検索..." oninput="renderInventory()">
+<div class="item-filters">
+<button class="item-filter active" data-filter="all" onclick="setInventoryFilter('all')">すべて<small id="inventoryAllCount">0種類</small></button>
+<button class="item-filter" data-filter="consumables" onclick="setInventoryFilter('consumables')">🧪 消耗品<small id="inventoryConsumableCount">0種類</small></button>
+<button class="item-filter" data-filter="materials" onclick="setInventoryFilter('materials')">🪨 素材<small id="inventoryMaterialCount">0種類</small></button>
+<button class="item-filter" data-filter="gear" onclick="setInventoryFilter('gear')">⚔️ 装備<small id="inventoryGearCount">0種類</small></button>
+</div></div><div id="inventoryList"></div></div>
+</section>
+<section id="craft" class="page">
+<div class="hero"><h2>🔨 製作工房</h2><p>集めた素材を使って、回復薬や装備を製作しよう。</p></div>
+<div class="card"><h3>🧪 消耗品レシピ</h3><div id="consumableRecipeList"></div></div>
+<div class="card"><h3>⚔️ 装備レシピ</h3><p class="craft-category-description">製作したい装備の種類を選んでください。</p>
+<div class="craft-category-tabs">
+<button class="craft-category-button active" data-craft-filter="weapon" onclick="setCraftFilter('weapon')">⚔️ 武器</button>
+<button class="craft-category-button" data-craft-filter="subweapon" onclick="setCraftFilter('subweapon')">🛡️ サブ武器</button>
+<button class="craft-category-button" data-craft-filter="armor" onclick="setCraftFilter('armor')">🥋 防具</button>
+</div><div id="recipeList" class="craft-recipe-list"></div></div>
+<div class="card"><h3>⚒️ 装備強化</h3><div class="muted">強化すると攻撃力・防御力が上昇する。失敗すると素材とゴールドを消費するよ。</div><div id="enhancementArea"></div></div>
+<div class="card"><h3>装備中</h3><div id="equipped"></div></div>
+</section>
+<section id="map" class="page">
+<div class="hero"><h2>🗺️ ワールドマップ</h2><p>行きたい場所を選んで冒険に出発しよう。</p></div>
+<div class="card"><h3>周辺エリア</h3><div class="map-board">
+<div class="map-label" style="left:7%;top:8%">緑の大地</div><div class="map-label" style="right:7%;bottom:8%">古代遺跡方面</div><div class="map-path"></div>
+<button class="map-node current" style="left:23%;top:43%" onclick="enterArea('grassland')"><span class="map-emoji">🌿</span>はじまりの草原<small>通常モンスター</small></button>
+<button class="map-node danger" style="left:75%;top:29%" onclick="enterArea('mine')"><span class="map-emoji">⛏️</span>古代の鉱脈<small>各種ゴーレム出現</small></button>
+</div><div class="map-caption">道をたどって各地を巡ろう。新しいエリアは今後のアップデートで追加予定。</div></div>
+<div class="card"><h3>📍 エリア情報</h3>
+<div class="item"><div><div class="itemname">🌿 はじまりの草原</div><div class="muted">スライム・ゴブリン・フォレストウルフが出現。</div></div><button onclick="enterArea('grassland')">出発</button></div>
+<div class="item"><div><div class="itemname">⛏️ 古代の鉱脈</div><div class="muted">石・鉄・金・ダイヤのゴーレムが出現。まれにレインボーゴーレムも現れる</div></div><button onclick="enterArea('mine')">出発</button></div>
+<div class="notice">全てのエリアの敵が薬草を落とす。</div></div>
+</section>
+<footer>ゲームタイトル prototype · セーブデータはアカウントにオンライン保存されます</footer>
+</main>
+<nav class="tabs">
+<button class="tab active" data-page="home" onclick="showPage('home')"><span>🏠</span>ホーム</button>
+<button class="tab" data-page="battle" onclick="showPage('battle')"><span>⚔️</span>戦闘</button>
+<button class="tab" data-page="inventory" onclick="showPage('inventory')"><span>🎒</span>バッグ</button>
+<button class="tab" data-page="craft" onclick="showPage('craft')"><span>🔨</span>製作</button>
+<button class="tab" data-page="map" onclick="showPage('map')"><span>🗺️</span>マップ</button>
+</nav>
+<button id="logoutButton" class="logout-button" type="button">ログアウト</button>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="account.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+:root{
+--bg:#f3f6fa;--panel:#fff;--panel2:#edf2f8;
+--ink:#243247;--muted:#718096;--line:#dce4ee;
+--accent:#4779b8;--gold:#b78332;
+--green:#27845c;--red:#d65b5b;--blue:#4d8dcc
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;min-height:100vh;padding-bottom:82px}
+header{padding:17px 15px 13px;text-align:center;background:#fff;border-bottom:1px solid var(--line)}
+.logo{font-size:22px;font-weight:800;letter-spacing:1px;color:#29496e}
+.subtitle{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+.wrap{max-width:760px;margin:auto;padding:13px}
+.hero{border:1px solid #d8e4f2;border-radius:14px;padding:17px;background:linear-gradient(120deg,#eaf3ff,#f8fbff);position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:18px;top:6px;font-size:58px;color:#4779b81c;pointer-events:none}
+.hero h2{margin:0 0 5px;color:#29496e;font-size:20px}
+.hero p{margin:0;color:#62758c;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:10px}
+.stat b{font-size:16px;color:#29496e}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:11px;box-shadow:0 2px 7px #24324708}
+h3{margin:0 0 10px;font-size:15px;color:#334d6b}
+.muted{color:var(--muted);font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{height:9px;background:#e9eef4;border-radius:20px;overflow:hidden;margin:6px 0 10px}
+.bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#d85d65,#f28c83);transition:width .2s}
+.bar.xp span{background:linear-gradient(90deg,#4d8dcc,#83b9ed)}
+button{border:1px solid #3f72ad;border-radius:9px;background:#477fbd;color:white;font-weight:700;padding:11px 13px;font-size:14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px)}
+button.secondary{background:#fff;border-color:#cbd7e5;color:#405875;box-shadow:none}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions button{flex:1;min-width:100px}
+.enemy{display:flex;align-items:center;gap:13px}
+.monster{width:82px;height:82px;border-radius:14px;display:grid;place-items:center;font-size:48px;background:#f0f4f8;border:1px solid #dce4ee;flex-shrink:0}
+.enemyinfo{flex:1;min-width:0}
+.enemyinfo strong{font-size:16px}
+.tag{font-size:10px;border:1px solid #d6e0eb;padding:3px 8px;border-radius:20px;color:#60758d;background:#f8fafc;white-space:nowrap}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
+.tab{background:transparent;border:0;box-shadow:none;color:#738197;padding:6px 2px;font-size:11px;min-width:0}
+.tab span{display:block;font-size:20px;margin-bottom:2px}
+.tab.active{color:#326ba8;background:#edf4fc;border-radius:9px}
+.page{display:none}.page.active{display:block}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf1f5}
+.item:last-child{border:0}.itemname{font-weight:700}.rarity{font-size:10px;font-weight:800}
+.Common{color:#687586}.Uncommon{color:#27845c}.Rare{color:#397ec0}.Epic{color:#8955b6}.Legendary{color:#b78332}
+.log{font-size:12px;line-height:1.7;color:#5e6e82;max-height:260px;overflow:auto}
+.log div{border-bottom:1px dashed #e2e8f0;padding:5px 3px}
+.log .drop-log{margin:7px 0;padding:12px 10px;border:1px solid #e4c77f;border-radius:10px;background:linear-gradient(110deg,#fff8df,#fffdf5);color:#8b641c;font-size:14px;font-weight:800;box-shadow:0 2px 7px #b7833220;animation:dropAppear .35s ease-out}
+.log .drop-log .drop-title{font-size:10px;letter-spacing:1px;color:#b78332;margin-bottom:4px}
+.log .drop-log .drop-item{font-size:16px;color:#725018}
+@keyframes dropAppear{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.notice{padding:9px 11px;border-radius:9px;background:#f1f6fc;color:#5b6f86;font-size:12px;margin-top:9px}
+.consumable{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #edf1f5}
+.consumable:last-child{border:0}.consumable-info{display:flex;align-items:center;gap:10px;min-width:0}
+.item-icon{width:43px;height:43px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;background:#f0f4f8;font-size:25px}
+.consumable-info-text{min-width:0}.consumable-info-text .itemname{font-size:13px}
+.consumable button{min-width:65px;padding:9px 12px;font-size:12px}
+.empty{color:var(--muted);font-size:12px;text-align:center;padding:15px 5px}
+.equipment-slot{padding:10px 11px;margin:7px 0;border:1px solid var(--line);border-radius:10px;background:#fafcff}
+.equipment-slot .slot-title{font-size:11px;color:#718096;font-weight:800;margin-bottom:4px}
+.recipe-cost{font-size:12px;color:#5d7188;margin-top:6px;line-height:1.8}
+.enhance-box{padding:12px;margin:10px 0;border:1px solid #dce4ee;border-radius:11px;background:#fafcff}
+.enhance-box h3{margin-bottom:8px}.enhance-box p{font-size:12px;margin:6px 0;color:#5d7188}
+.enhance-box button{width:100%;margin-top:8px}.enhance-rate{font-weight:800;color:#b78332}
+.map-board{position:relative;overflow:hidden;min-height:330px;border:1px solid #cbdcc9;border-radius:14px;background:radial-gradient(ellipse at 18% 20%,#d9edc9 0 12%,transparent 13%),radial-gradient(ellipse at 82% 25%,#c8e2c4 0 14%,transparent 15%),radial-gradient(ellipse at 70% 82%,#dcebc9 0 18%,transparent 19%),linear-gradient(145deg,#e6efd5,#d6e7cb 48%,#e9edcf)}
+.map-board:before{content:"";position:absolute;inset:0;opacity:.24;background-image:radial-gradient(#829d73 1px,transparent 1px);background-size:15px 15px}
+.map-path{position:absolute;left:18%;top:45%;width:65%;height:4px;background:#c3a77c;border:1px solid #ad9066;transform:rotate(-12deg);border-radius:20px}
+.map-node{position:absolute;z-index:2;transform:translate(-50%,-50%);width:112px;min-height:83px;padding:8px 5px;background:#fff;border:2px solid #b8c9b0;border-radius:12px;color:#405875;box-shadow:0 3px 8px #24324720;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
+.map-node .map-emoji{font-size:25px}.map-node small{font-size:9px;color:#718096;font-weight:500}
+.map-node.current{border-color:#477fbd;background:#eff6ff}.map-node.danger{border-color:#c99a66}
+.map-label{position:absolute;z-index:1;color:#77906d;font-size:10px;font-weight:700;letter-spacing:1px}
+.map-caption{font-size:11px;color:#718096;margin-top:9px}
+footer{text-align:center;color:#98a4b4;font-size:10px;padding:22px}
+.item-toolbar{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.item-search{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);font-size:14px;outline:none}
+.item-search:focus{border-color:var(--accent)}
+.item-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.item-filter{padding:9px 5px;min-width:0;font-size:12px;background:#f5f7fa;color:#52677f;border:1px solid var(--line);box-shadow:none}
+.item-filter.active{background:#eaf3ff;border-color:#8eb4df;color:#326ba8}
+.item-filter small{display:block;font-size:10px;font-weight:500;margin-top:2px}
+.inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.inventory-card{min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fafcff;display:flex;flex-direction:column;gap:7px}
+.inventory-card-top{display:flex;align-items:center;gap:8px;min-width:0}
+.inventory-card .item-icon{width:36px;height:36px;font-size:21px}
+.inventory-card-info{min-width:0;flex:1}
+.inventory-card-name{font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.inventory-card-count{font-size:12px;color:#52677f;font-weight:700}
+.inventory-card .muted{font-size:10px;line-height:1.5}
+.inventory-card button{width:100%;padding:8px 5px;font-size:11px}
+.inventory-section-title{margin:14px 0 8px;font-size:12px;font-weight:800;color:#62758c}
+.battle-consumable-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.battle-consumable{min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fafcff}
+.battle-consumable-top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.battle-consumable .item-icon{width:34px;height:34px;font-size:20px}
+.battle-consumable-name{min-width:0;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.battle-consumable-count{font-size:11px;color:#62758c;margin:7px 0}
+.battle-consumable button{width:100%;padding:8px 5px;font-size:11px}
+.inventory-equipped{border-color:#a9c9e9;background:#f0f7ff}
+.inventory-equipped-label{color:#326ba8;font-size:10px;font-weight:800}
+.craft-category-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 14px}
+.craft-category-button{min-width:0;padding:11px 5px;font-size:13px;background:#f5f7fa;color:#52677f;border:1px solid var(--line);box-shadow:none}
+.craft-category-button.active{background:#eaf3ff;border-color:#8eb4df;color:#326ba8}
+.craft-category-description{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.craft-recipe-list .item{align-items:flex-start}
+.craft-recipe-list .item>div{flex:1;min-width:0}
+.craft-recipe-list .item button{flex-shrink:0;align-self:center}
+@media(min-width:600px){.wrap{padding:20px}.hero{padding:21px}.monster{width:100px;height:100px;font-size:58px}.map-board{min-height:390px}.map-node{width:135px;min-height:95px;font-size:12px}}
+@media(max-width:360px){.inventory-grid,.battle-consumable-grid{grid-template-columns:1fr}.item-filter{font-size:10px;padding:8px 2px}.item-filter small{font-size:9px}.craft-category-button{font-size:11px;padding:10px 3px}}
+
+/* 戦闘中の消耗品パネル */
+#battleConsumablesPanel[hidden]{display:none}
+.log .crit{color:#b78332;font-weight:900;background:#fff8e8;border-radius:6px;padding:7px}
+.log .damage{color:#b94b58}
+.log .skill{color:#7b55b5;font-weight:800;background:#f7f1ff;border-radius:6px;padding:7px}
+
+
+/* アカウント登録・ログイン */
+.account-gate{max-width:520px;margin:18px auto;padding:0 13px}
+.account-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 4px 18px #24324712}
+.account-card h2{margin:0 0 6px;color:#29496e;font-size:20px}
+.account-card p{font-size:13px;color:var(--muted);line-height:1.6}
+.account-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.account-modes button{padding:9px 4px;font-size:12px;background:#f5f7fa;color:#52677f;border:1px solid var(--line);box-shadow:none}
+.account-modes button.active{background:#eaf3ff;border-color:#8eb4df;color:#326ba8}
+.account-card label{display:block;margin:12px 0 5px;font-size:12px;font-weight:700;color:#52677f}
+.account-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}
+.account-submit{width:100%;margin-top:16px}
+.account-status{min-height:20px;margin:10px 0 0!important}
+.account-status.error{color:#c34242}
+.recovery-notice{margin-top:14px;padding:12px;border:1px solid #d8c17c;border-radius:10px;background:#fff9e8}
+.recovery-notice code{display:block;margin:9px 0;padding:12px;background:#fff;border-radius:7px;font-size:16px;overflow-wrap:anywhere;letter-spacing:1px}
+.recovery-notice p{margin-bottom:0;font-size:11px}
+#recoveryAcknowledge{width:100%;margin-top:10px}
+.logout-button{position:fixed;top:10px;right:10px;z-index:20;padding:6px 9px;font-size:11px;background:#fff;color:#52677f;border-color:var(--line)}
+body.account-locked main,body.account-locked nav,body.account-locked footer,body.account-locked .logout-button{display:none}

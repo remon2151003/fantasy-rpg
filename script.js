@@ -8,7 +8,24 @@ equipment:{weapon:0,subweapon:null,armor:null},equipmentLevels:{},rainbowArmorGu
 };
 const slotNames={weapon:'武器',subweapon:'サブ武器',armor:'防具'};
 function load(){try{return JSON.parse(localStorage.getItem('ffrpg_save'));}catch(e){console.warn('セーブデータを読み込めませんでした',e);return null;}}
-function save(){try{state.activeEnemy=enemy?{...enemy}:null;state.currentArea=currentArea;state.combatStarted=combatStarted;localStorage.setItem('ffrpg_save',JSON.stringify(state));}catch(e){console.warn('セーブに失敗しました',e);}}
+function save(){
+  try{
+    state.activeEnemy=enemy?{...enemy}:null;
+    state.currentArea=currentArea;
+    state.combatStarted=combatStarted;
+
+    // 端末内に保存
+    localStorage.setItem('ffrpg_save',JSON.stringify(state));
+
+    // Supabaseにも保存
+    if(typeof window.cloudSave === 'function'){
+      window.cloudSave(state);
+    }
+
+  }catch(e){
+    console.warn('セーブに失敗しました',e);
+  }
+}
 function inferSlot(gear){
 if(gear.slot&&slotNames[gear.slot])return gear.slot;
 const name=gear.name||'';

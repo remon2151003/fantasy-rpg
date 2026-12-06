@@ -109,15 +109,58 @@
     await supabase.auth.signOut();
     location.reload();
   });
-  window.cloudSave = function(state) {
-    if (!session || !supabase) return;
-    const snapshot = JSON.parse(JSON.stringify(state));
-    saveQueue = saveQueue.then(async () => {
-      const { error } = await supabase.from('player_saves').upsert({ user_id: session.user.id, save_data: snapshot, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-      if (error) console.warn('オンラインセーブに失敗しました', error.message);
-    }).catch(error => console.warn('オンラインセーブに失敗しました', error));
-  };
+ window.cloudSave = function(state) {
+  if (!session || !supabase) return Promise.resolve();
 
+  let indicator = document.getElementById('cloudSaveStatus');
+
+  if (!indicator) {
+    indicator = document.createElement('div');
+    indicator.id = 'cloudSaveStatus';
+    indicator.style.cssText = `
+      position:fixed;
+      right:12px;
+      bottom:90px;
+      z-index:1000;
+      padding:9px 13px;
+      border-radius:9px;
+      background:#243247;
+      color:white;
+      font-size:12px;
+      box-shadow:0 2px 8px #0003;
+    `;
+    document.body.appendChild(indicator);
+  }
+
+  const snapshot = JSON.parse(JSON.stringify(state));
+
+  indicator.textContent = '保存中...';
+
+  saveQueue = saveQueue.then(async () => {
+    const { error } = await supabase
+      .from('player_saves')
+      .upsert({
+        user_id: session.user.id,
+        save_data: snapshot,
+        updated_at: new Date().toISOString()
+      }, {
+        onConflict: 'user_id'
+      });
+
+    if (error) throw error;
+
+    indicator.textContent = '✓ オンライン保存完了';
+    indicator.style.background = '#27845c';
+
+  }).catch(error => {
+    console.error('オンラインセーブ失敗:', error);
+
+    indicator.textContent = '保存失敗: ' + error.message;
+    indicator.style.background = '#c34242';
+  });
+
+  return saveQueue;
+};
   if (!configured || !window.supabase?.createClient) {
     message('Supabaseの設定がまだ完了していません。READMEの手順でプロジェクト設定を入力してください。', true);
     gate.hidden = false;

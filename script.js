@@ -1,6 +1,6 @@
 /* 初期データ */
 const initial={
-level:1,xp:0,hp:100,maxHp:100,baseAtk:8,baseDef:2,gold:30,kills:0,
+level:1,xp:0,hp:100,maxHp:100,baseAtk:8,baseDef:2,gold:30,kills:0,starFragments:0,gachaTickets:0,gachaHistory:[],
 consumables:{healingPotion:2},
 mats:{'スライムゼリー':0,'ゴブリンの牙':0,'魔獣の毛皮':0,'木の棒':0,'小さな針':0,'石':0,'鉄鉱石':0,'金鉱石':0,'ダイヤモンド':0,'薬草':0},
 gear:[{name:'木の剣',rarity:'Common',slot:'weapon',atk:2,def:0,desc:'冒険者の初期装備',enhanceMaterial:'木の棒'}],
@@ -46,7 +46,7 @@ return '石';
 function createState(){
 const old=load();if(!old)return structuredClone(initial);
 const data={...structuredClone(initial),...old};
-data.mats={...initial.mats,...(old.mats||{})};data.consumables={...initial.consumables,...(old.consumables||{})};data.equipmentLevels={...(old.equipmentLevels||{})};data.permanentAtkBonus=Math.max(0,Number(old.permanentAtkBonus)||0);data.poisonTurns=Math.max(0,Number(old.poisonTurns)||0);
+data.mats={...initial.mats,...(old.mats||{})};data.consumables={...initial.consumables,...(old.consumables||{})};data.equipmentLevels={...(old.equipmentLevels||{})};data.starFragments=Math.max(0,Number(old.starFragments)||0);data.gachaTickets=Math.max(0,Number(old.gachaTickets)||0);data.gachaHistory=Array.isArray(old.gachaHistory)?old.gachaHistory.slice(0,30):[];data.permanentAtkBonus=Math.max(0,Number(old.permanentAtkBonus)||0);data.poisonTurns=Math.max(0,Number(old.poisonTurns)||0);
 data.activeEnemy=old.activeEnemy&&typeof old.activeEnemy==='object'?{...old.activeEnemy,name:old.activeEnemy.name==='フォレストウルフ'?'ワイルドウルフ':old.activeEnemy.name}:null;data.currentArea=old.currentArea==='mine'?'mine':'grassland';data.combatStarted=!!old.combatStarted;data.rainbowArmorGuardUsed=!!old.rainbowArmorGuardUsed;
 if(old.consumables?.healingPotion===undefined&&old.potions!==undefined)data.consumables.healingPotion=old.potions;
 delete data.potions;
@@ -261,6 +261,9 @@ function getGearEffectText(gear){
     if(gear.name==='レインボーアーマー')return '🌈 七色の加護：被弾時10%で最大HPの10%回復。HPが30%以下になる攻撃を1度だけ半減。';
     if(gear.name==='虹玉')return '🌈 ドロップ率1.5倍';
     if(gear.name==='とげこんぼう')return '☠️ 毒針：攻撃時15%で敵を1ターン毒状態にする。毒は残りHPの10%を減少させる。';
+    if(gear.name==='クリスマス・ツリー')return '🎄 イルミネーションがキラキラ✨️：攻撃時15%で敵を3ターン行動不能にする。';
+    if(gear.name==='サンタクローズコスチューム')return '🛷 いくよ！トナカイ！：敵の攻撃を受ける時15%で回避する。';
+    if(gear.name==='プレゼントボックス')return '🎁 サプライズ!!!：攻撃時20%で発動。50%で最大HPの20%回復、50%で1〜400G獲得。';
     return '';
 }
 function rollDrop(chance){return Math.random()<Math.min(1,chance*dropRateMultiplier());}
@@ -357,21 +360,38 @@ cooldownTimer=setTimeout(()=>{if(cooldownInterval){clearInterval(cooldownInterva
 }
 function triggerEquipmentSkills(){
     const weapon=equippedGear('weapon');
-    if(!weapon||weapon.name!=='虹霓剣'||!enemy||enemy.currentHp<=0)return;
+    const subweapon=equippedGear('subweapon');
+    if(!enemy||enemy.currentHp<=0)return;
 
-    // 最初の虹光は10%。発生後は毎回30%で連鎖し、敵を倒すまで続く。
-    if(Math.random()>=0.10)return;
+    if(weapon&&weapon.name==='虹霓剣'&&Math.random()<0.10){
+        let activation=0;
+        do{
+            if(!enemy||enemy.currentHp<=0)break;
+            activation++;
+            const multiplier=Math.floor(Math.random()*101)+200;
+            const extra=Math.max(1,Math.floor(totalAtk()*multiplier/100));
+            enemy.currentHp=Math.max(0,enemy.currentHp-extra);
+            log('🌈 虹霓剣の「虹光」発動！ '+multiplier+'%の追加ダメージ！ '+extra+'ダメージ！ 敵HP '+enemy.currentHp+'/'+enemy.hp,'skill');
+            if(enemy.currentHp<=0)break;
+        }while(Math.random()<0.30);
+    }
 
-    let activation=0;
-    do{
-        if(!enemy||enemy.currentHp<=0)break;
-        activation++;
-        const multiplier=Math.floor(Math.random()*101)+200;
-        const extra=Math.max(1,Math.floor(totalAtk()*multiplier/100));
-        enemy.currentHp=Math.max(0,enemy.currentHp-extra);
-        log('🌈 虹霓剣の「虹光」発動！ '+multiplier+'%の追加ダメージ！ '+extra+'ダメージ！ 敵HP '+enemy.currentHp+'/'+enemy.hp,'skill');
-        if(enemy.currentHp<=0)break;
-    }while(Math.random()<0.30);
+    if(weapon&&weapon.name==='クリスマス・ツリー'&&Math.random()<0.15){
+        enemy.stunTurns=(enemy.stunTurns||0)+3;
+        log('🎄「イルミネーションがキラキラ✨️」発動！ 敵を3ターン行動不能にした！','skill');
+    }
+
+    if(subweapon&&subweapon.name==='プレゼントボックス'&&Math.random()<0.20){
+        if(Math.random()<0.50){
+            const heal=Math.min(Math.max(1,Math.floor(state.maxHp*0.20)),state.maxHp-state.hp);
+            if(heal>0){state.hp+=heal;log('🎁「サプライズ!!!」発動！ HPが'+heal+'回復した！','skill');}
+            else log('🎁「サプライズ!!!」発動！ HPは満タンだった！','skill');
+        }else{
+            const coins=Math.floor(Math.random()*400)+1;
+            state.gold+=coins;
+            log('🎁「サプライズ!!!」発動！ '+coins+' Gを獲得した！','skill');
+        }
+    }
 }
 function playerAttack(){
     if(turnLocked||!enemy||enemy.currentHp<=0||state.hp<=0)return;
@@ -392,7 +412,9 @@ function playerAttack(){
 }
 function enemyTurn(){
     if(turnLocked||!enemy||enemy.currentHp<=0)return;
+    if((enemy.stunTurns||0)>0){enemy.stunTurns--;log('✨ '+enemy.name+'は光に包まれて動けない！ 残り'+enemy.stunTurns+'ターン','skill');return;}
     const armor=equippedGear('armor');
+    if(armor&&armor.name==='サンタクローズコスチューム'&&Math.random()<0.15){log('🛷「いくよ！トナカイ！」発動！ そりに乗って敵の攻撃を回避した！','skill');return;}
     // 敵の攻撃力にも90〜110%のランダムな揺れ幅を付けてから、防御力を差し引く。
     const enemyAttackPower=enemy.atk*(0.9+Math.random()*0.2);
     const baseDamage=Math.max(1,Math.floor(enemyAttackPower-totalDef()));
@@ -582,7 +604,7 @@ function equip(index){
 const gear=state.gear[index];if(!gear)return;const slot=gear.slot||inferSlot(gear);if(!slotNames[slot])return;state.equipment[slot]=index;save();render();log(gear.name+'を'+slotNames[slot]+'に装備した！');if(gear.name==='虹玉')log('🌈 虹玉の効果発動！ アイテムドロップ率が1.5倍になった！');
 }
 function getDismantleYield(gear){
-    const rarityYield={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythic:6};
+    const rarityYield={Common:1,Uncommon:3,Rare:8,Epic:20,Legendary:40,Mythic:80};
     return rarityYield[gear.rarity]||1;
 }
 function dismantleGear(index){
@@ -590,16 +612,15 @@ function dismantleGear(index){
     if(!gear)return;
     const slot=gear.slot||inferSlot(gear);
     if(state.equipment[slot]===index){alert('装備中のアイテムは分解できません。先に別の装備へ変更してください。');return;}
-    const material=getGearMaterial(gear);
     const amount=getDismantleYield(gear);
-    if(!confirm(`${gear.name}を分解しますか？\n${material} × ${amount}個を獲得します。\nこの操作は取り消せません。`))return;
-    state.mats[material]=(state.mats[material]||0)+amount;
+    if(!confirm(`${gear.name}を分解しますか？\n星のカケラ × ${amount}個を獲得します。\nこの操作は取り消せません。`))return;
+    state.starFragments=(state.starFragments||0)+amount;
     state.gear.splice(index,1);
     for(const key of Object.keys(state.equipment)){
         if(state.equipment[key]===index)state.equipment[key]=null;
         else if(Number.isInteger(state.equipment[key])&&state.equipment[key]>index)state.equipment[key]--;
     }
-    log('♻️ '+gear.name+'を分解！ '+material+' × '+amount+'個を獲得した。');
+    log('♻️ '+gear.name+'を分解！ 星のカケラ × '+amount+'個を獲得した。');
     save();render();
 }
 function renderDismantle(){
@@ -607,8 +628,8 @@ function renderDismantle(){
     const list=state.gear.map((gear,index)=>({gear,index})).filter(({gear,index})=>state.equipment[gear.slot||inferSlot(gear)]!==index);
     if(!list.length){area.innerHTML='<div class="empty">分解できる装備がありません。装備中のアイテムは表示されません。</div>';return;}
     area.innerHTML=list.map(({gear,index})=>{
-        const material=getGearMaterial(gear),amount=getDismantleYield(gear);
-        return `<div class="item dismantle-item"><div><div class="itemname">${gear.name} <span class="rarity ${gear.rarity||'Common'}">${gear.rarity||'Common'}</span></div><div class="muted">分解報酬：${material} × ${amount}個</div></div><button class="secondary dismantle-button" onclick="dismantleGear(${index})">分解</button></div>`;
+        const amount=getDismantleYield(gear);
+        return `<div class="item dismantle-item"><div><div class="itemname">${gear.name} <span class="rarity ${gear.rarity||'Common'}">${gear.rarity||'Common'}</span></div><div class="muted">分解報酬：✨ 星のカケラ × ${amount}個</div></div><button class="secondary dismantle-button" onclick="dismantleGear(${index})">分解</button></div>`;
     }).join('');
 }
 
@@ -618,12 +639,88 @@ const area=document.getElementById('recipeList');if(!area)return;const filtered=
 if(filtered.length===0){area.innerHTML='<div class="empty">このカテゴリに製作できる装備はありません。</div>';return;}
 area.innerHTML=filtered.map(({recipe,index})=>{const enough=hasMaterials(recipe.cost);return `<div class="item"><div><div class="itemname">${recipe.name} <span class="rarity ${recipe.rarity}">${recipe.rarity}</span></div><div class="muted">${slotNames[recipe.slot]} · ${recipe.desc}</div><div class="muted">ATK +${recipe.atk} / DEF +${recipe.def}</div><div class="recipe-cost">${formatRecipeCost(recipe.cost)}</div></div><button onclick="craft(${index})" ${!enough?'disabled':''}>製作</button></div>`;}).join('');
 }
+
+/* 月替わり期間限定ガチャ */
+const gachaRarityRates=[['Mythic',0.5],['Legendary',2],['Epic',7.5],['Rare',15],['Uncommon',30],['Common',45]];
+const gachaGuaranteedRates=[['Mythic',0.5],['Legendary',2],['Epic',17.5],['Rare',80]];
+const pickupGear={
+ christmasTree:{name:'クリスマス・ツリー',rarity:'Mythic',slot:'weapon',atk:90,def:0,enhanceMaterial:'ダイヤモンド',desc:'「イルミネーションがキラキラ✨️」：攻撃時15%で敵を3ターン行動不能にする。',emoji:'🎄'},
+ santaCostume:{name:'サンタクローズコスチューム',rarity:'Legendary',slot:'armor',atk:0,def:75,enhanceMaterial:'ダイヤモンド',desc:'「いくよ！トナカイ！」：敵の攻撃を受ける時15%でそりに乗って回避する。',emoji:'🎅'},
+ presentBox:{name:'プレゼントボックス',rarity:'Legendary',slot:'subweapon',atk:35,def:25,enhanceMaterial:'ダイヤモンド',desc:'「サプライズ!!!」：攻撃時20%で発動。50%で最大HPの20%回復、50%で1〜400G獲得。',emoji:'🎁'}
+};
+let gachaBusy=false;
+function getGachaMonth(){const now=new Date();return {year:now.getFullYear(),month:now.getMonth()+1,first:new Date(now.getFullYear(),now.getMonth(),1),last:new Date(now.getFullYear(),now.getMonth()+1,0)};}
+function getGachaPeriodText(){const d=getGachaMonth();return `${d.year}年${d.month}月1日〜${d.month}月${d.last.getDate()}日`}
+function chooseRarity(guaranteed=false){const rates=guaranteed?gachaGuaranteedRates:gachaRarityRates;let roll=Math.random()*100;for(const [rarity,rate] of rates){roll-=rate;if(roll<0)return rarity;}return guaranteed?'Rare':'Common';}
+function pickFrom(list){return list[Math.floor(Math.random()*list.length)];}
+function makeGachaReward(rarity){
+ if(rarity==='Mythic')return {...pickupGear.christmasTree};
+ if(rarity==='Legendary')return {...pickFrom([pickupGear.santaCostume,pickupGear.presentBox])};
+ const gearPool=recipes.filter(r=>r.rarity===rarity);
+ const materialPool={Common:['木の棒','小さな針','石','スライムゼリー','薬草'],Uncommon:['ゴブリンの牙','魔獣の毛皮','鉄鉱石','薬草'],Rare:['金鉱石','魔獣の毛皮','鉄鉱石','薬草'],Epic:['ダイヤモンド','金鉱石','薬草']}[rarity]||['薬草'];
+ const options=[];
+ gearPool.forEach(g=>options.push({kind:'gear',value:g,weight:45}));
+ materialPool.forEach(m=>options.push({kind:'material',value:m,weight:35}));
+ options.push({kind:'consumable',value:rarity==='Common'?'healingPotion':'gentleJelly',weight:20});
+ const total=options.reduce((a,b)=>a+b.weight,0);let r=Math.random()*total;
+ for(const option of options){r-=option.weight;if(r<0){
+  if(option.kind==='gear')return {name:option.value.name,rarity:option.value.rarity,slot:option.value.slot,atk:option.value.atk,def:option.value.def,enhanceMaterial:option.value.enhanceMaterial,desc:option.value.desc,emoji:'⚔️'};
+  if(option.kind==='material')return {kind:'material',name:option.value,rarity,emoji:'🪨',amount:rarity==='Epic'?5:rarity==='Rare'?4:rarity==='Uncommon'?3:2};
+  return {kind:'consumable',id:option.value,name:consumableData[option.value].name,rarity,emoji:consumableData[option.value].emoji,amount:rarity==='Epic'?3:rarity==='Rare'?2:1};
+ }}
+ return {kind:'material',name:'薬草',rarity,emoji:'🌿',amount:1};
+}
+function addGachaReward(reward){
+ if(reward.kind==='material'){state.mats[reward.name]=(state.mats[reward.name]||0)+reward.amount;return;}
+ if(reward.kind==='consumable'){state.consumables[reward.id]=(state.consumables[reward.id]||0)+reward.amount;return;}
+ state.gear.push({...reward,enhanceMaterial:reward.enhanceMaterial||getGearMaterial(reward)});
+}
+function pullGacha(count){
+ if(gachaBusy)return;
+ const cost=count===10?3000:300;
+ if(state.starFragments<cost){alert('星のカケラが足りません。装備分解で集めることができます。');return;}
+ if(!confirm(count===10?'星のカケラ3,000個を使って10回召喚しますか？（10回目はレア以上確定）':'星のカケラ300個を使って1回召喚しますか？'))return;
+ state.starFragments-=cost;state.gachaTickets=(state.gachaTickets||0)+count;
+ const results=[];
+ for(let i=0;i<count;i++){const rarity=chooseRarity(count===10&&i===9);const reward=makeGachaReward(rarity);addGachaReward(reward);results.push({...reward,rarity:reward.rarity||rarity});}
+ const month=getGachaMonth();
+ results.forEach(result=>state.gachaHistory.unshift({date:new Date().toISOString(),month:`${month.year}-${String(month.month).padStart(2,'0')}`,name:result.name,rarity:result.rarity,emoji:result.emoji||'🎁'}));
+ state.gachaHistory=state.gachaHistory.slice(0,30);
+ save();render();showGachaReveal(results);
+}
+function exchangeGachaItem(key){
+ const item=pickupGear[key];const cost=key==='christmasTree'?200:60;
+ if(!item)return;
+ if(state.gachaTickets<cost){alert(`交換チケットが足りません。必要：${cost}枚／所持：${state.gachaTickets}枚`);return;}
+ if(!confirm(`${item.name}と交換しますか？\n交換チケットを${cost}枚使用します。`))return;
+ state.gachaTickets-=cost;state.gear.push({...item,enhanceMaterial:item.enhanceMaterial||'ダイヤモンド'});
+ log('🎟️ 交換所で'+item.name+'を獲得した！');save();render();alert(item.name+'を獲得しました！バッグで確認できます。');
+}
+function showGachaReveal(results){
+ const overlay=document.getElementById('gachaRevealOverlay'),status=document.getElementById('gachaRevealStatus'),area=document.getElementById('gachaRevealResults'),close=document.getElementById('gachaRevealClose');
+ if(!overlay||!area)return;
+ gachaBusy=true;overlay.hidden=false;status.textContent='星の光が集まっている……';area.innerHTML='';close.hidden=true;
+ setTimeout(()=>{
+  status.textContent='✨ 召喚結果 ✨';
+  area.innerHTML=results.map((item,i)=>`<div class="gacha-result-card rarity-${String(item.rarity).toLowerCase()}"><span>${item.emoji||'🎁'}</span><div><b>${escapeHTML(item.name)}</b><small>${item.rarity}${item.amount?` · ×${item.amount}`:''}</small></div></div>`).join('');
+  close.hidden=false;
+ },1250);
+}
+function closeGachaReveal(){const overlay=document.getElementById('gachaRevealOverlay');if(overlay)overlay.hidden=true;gachaBusy=false;}
+function renderGacha(){
+ const month=getGachaMonth();const period=document.getElementById('gachaPeriod');if(period)period.textContent=getGachaPeriodText()+' 開催';
+ const banner=document.getElementById('gachaBannerMonth');if(banner)banner.textContent=`${month.month}月限定ピックアップ`;
+ const fragments=document.getElementById('starFragmentCount');if(fragments)fragments.textContent=(state.starFragments||0).toLocaleString('ja-JP')+'個';
+ const tickets=document.getElementById('gachaTicketCount');if(tickets)tickets.textContent=(state.gachaTickets||0).toLocaleString('ja-JP')+'枚';
+ const history=document.getElementById('gachaHistory');if(history){const entries=state.gachaHistory||[];history.innerHTML=entries.length?entries.slice(0,12).map(item=>`<div class="gacha-history-row"><span>${item.emoji||'🎁'}</span><b>${escapeHTML(item.name)}</b><small class="${String(item.rarity).toLowerCase()}-text">${item.rarity}</small></div>`).join(''):'<div class="empty">まだ召喚履歴はありません。</div>';}
+}
+
 function render(){
 document.getElementById('lv').textContent=state.level;document.getElementById('gold').textContent=state.gold+' G';document.getElementById('kills').textContent=state.kills;
 document.getElementById('hpText').textContent=state.hp+' / '+state.maxHp;document.getElementById('hpBar').style.width=Math.min(100,state.hp/state.maxHp*100)+'%';
 document.getElementById('xpText').textContent=state.xp+' / '+state.level*30;document.getElementById('xpBar').style.width=Math.min(100,state.xp/(state.level*30)*100)+'%';
 document.getElementById('atk').textContent=totalAtk();document.getElementById('def').textContent=totalDef();document.getElementById('crit').textContent='5%';
-const mainWeapon=equippedGear('weapon');document.getElementById('weaponTag').textContent=mainWeapon?.name||'なし';
+
 const restHpText=document.getElementById('restHpText'),restButton=document.getElementById('restButton');
 if(restHpText)restHpText.textContent=state.hp+' / '+state.maxHp;
 if(restButton){
@@ -644,7 +741,7 @@ if(restButton){
         restButton.textContent='🛏️ 休息する（10 G）';
     }
 }
-document.getElementById('battleLv').textContent=state.level;document.getElementById('battleWeapon').textContent=equippedSummary();
+document.getElementById('battleLv').textContent=state.level;
 document.getElementById('battleHpText').textContent=state.hp+' / '+state.maxHp;document.getElementById('battleHpBar').style.width=Math.min(100,state.hp/state.maxHp*100)+'%';
 document.getElementById('battleXpText').textContent=state.xp+' / '+state.level*30;document.getElementById('battleXpBar').style.width=Math.min(100,state.xp/(state.level*30)*100)+'%';
 document.getElementById('battleAtk').textContent=totalAtk();document.getElementById('battleDef').textContent=totalDef();document.getElementById('battleCrit').textContent='5%';
@@ -660,6 +757,7 @@ renderCraftRecipes();document.querySelectorAll('.craft-category-button').forEach
 document.getElementById('equipped').innerHTML=Object.keys(slotNames).map(slot=>{const gear=equippedGear(slot);return `<div class="equipment-slot"><div class="slot-title">${slotNames[slot]}</div><div class="itemname">${gear?gear.name+' +'+getEnhancementLevel(gear):'未装備'}</div><div class="muted">ATK +${gear?.atk||0} / DEF +${gear?.def||0}</div>${getGearEffectText(gear)?'<div class="muted">'+getGearEffectText(gear)+'</div>':''}</div>`;}).join('');
 renderEnhancement();
 renderDismantle();
+renderGacha();
 renderPlayerProfile();
 renderLog();
 }

@@ -50,8 +50,15 @@
 <div class="stat"><small>討伐数</small><b id="kills">0</b></div>
 </div>
 </div>
+<div class="card home-shortcuts-card">
+<h3>🧭 冒険メニュー</h3>
+<div class="home-shortcuts">
+<button type="button" class="home-shortcut map-shortcut" onclick="showPage('map')"><span>🗺️</span><b>ワールドマップ</b><small>エリアを選んで冒険へ</small></button>
+<button type="button" class="home-shortcut gacha-shortcut" onclick="showPage('gacha')"><span>✨</span><b>期間限定ガチャ</b><small>星のカケラでアイテム召喚</small></button>
+</div>
+</div>
 <div class="card">
-<div class="row"><h3>冒険者ステータス</h3><span class="tag" id="weaponTag">木の剣</span></div>
+<div class="row"><h3>冒険者ステータス</h3></div>
 <div class="row"><b>HP</b><span id="hpText">100 / 100</span></div>
 <div class="bar"><span id="hpBar" style="width:100%"></span></div>
 <div class="row"><b>EXP</b><span id="xpText">0 / 30</span></div>
@@ -84,7 +91,7 @@
 <section id="battle" class="page">
 <div class="hero"><h2 id="areaTitle">🌿 はじまりの草原</h2><p id="areaDesc">草原に現れる魔物を討伐しよう。</p></div>
 <div class="card">
-<div class="row"><h3>🛡️ 冒険者ステータス</h3><span class="tag" id="battleWeapon">木の剣</span></div>
+<div class="row"><h3>🛡️ 冒険者ステータス</h3></div>
 <div class="row"><b>Lv.<span id="battleLv">1</span></b><span class="muted">冒険者</span></div>
 <div class="row"><b>HP</b><span id="battleHpText">100 / 100</span></div>
 <div class="bar"><span id="battleHpBar" style="width:100%"></span></div>
@@ -125,6 +132,29 @@
 <div class="card"><h3>♻️ 装備分解</h3><p class="muted">不要な装備を分解して素材に戻します。装備中のアイテムは分解できません。</p><div id="dismantleList"></div></div>
 <div class="card"><h3>装備中</h3><div id="equipped"></div></div>
 </section>
+<section id="gacha" class="page">
+<div class="hero gacha-hero"><h2>✨ 月替わり期間限定ガチャ</h2><p id="gachaPeriod">毎月1日〜月末まで開催</p><div class="gacha-currency-row"><div><small>所持 星のカケラ</small><b id="starFragmentCount">0個</b></div><div><small>交換チケット</small><b id="gachaTicketCount">0枚</b></div></div></div>
+<div class="card gacha-banner-card">
+<div class="gacha-banner-art"><div class="gacha-banner-spark">✦ ✧ ✦</div><div class="gacha-banner-tree">🎄</div><div class="gacha-banner-title">聖夜の奇跡</div><div class="gacha-banner-subtitle">LIMITED PICKUP</div></div>
+<h3 id="gachaBannerMonth">12月限定ピックアップ</h3>
+<p class="muted">今月のピックアップ：クリスマス・ツリー、サンタクローズコスチューム、プレゼントボックス</p>
+<div class="gacha-pickup-list">
+<div><span class="pickup-rarity mythic">MYTHIC</span><b>🎄 クリスマス・ツリー</b><small>武器 ATK +90</small></div>
+<div><span class="pickup-rarity legendary">LEGENDARY</span><b>🎅 サンタクローズコスチューム</b><small>防具 DEF +75</small></div>
+<div><span class="pickup-rarity legendary">LEGENDARY</span><b>🎁 プレゼントボックス</b><small>サブ武器 ATK +35 / DEF +25</small></div>
+</div>
+<div class="gacha-pull-buttons"><button type="button" onclick="pullGacha(1)">1回召喚<br><small>300 星のカケラ</small></button><button type="button" class="gacha-ten-button" onclick="pullGacha(10)">10回召喚<br><small>3,000 星のカケラ・10回目はレア以上確定</small></button></div>
+<p class="muted gacha-note">召喚1回につき交換チケットを1枚獲得。10回召喚では10枚獲得します。</p>
+</div>
+<div class="card"><h3>🎟️ ピックアップ交換所</h3><p class="muted">交換チケットを集めて、ピックアップ装備と交換できます。</p>
+<div class="exchange-item"><div><b>🎄 クリスマス・ツリー</b><small class="mythic-text">MYTHIC · 武器</small></div><button type="button" onclick="exchangeGachaItem('christmasTree')">200枚で交換</button></div>
+<div class="exchange-item"><div><b>🎅 サンタクローズコスチューム</b><small class="legendary-text">LEGENDARY · 防具</small></div><button type="button" onclick="exchangeGachaItem('santaCostume')">60枚で交換</button></div>
+<div class="exchange-item"><div><b>🎁 プレゼントボックス</b><small class="legendary-text">LEGENDARY · サブ武器</small></div><button type="button" onclick="exchangeGachaItem('presentBox')">60枚で交換</button></div>
+</div>
+<div class="card"><h3>📊 ガチャ提供割合</h3><h4>通常枠</h4><div class="rate-list"><div><span>MYTHIC</span><b>0.5%</b></div><div><span>LEGENDARY</span><b>2%</b></div><div><span>EPIC</span><b>7.5%</b></div><div><span>RARE</span><b>15%</b></div><div><span>UNCOMMON</span><b>30%</b></div><div><span>COMMON</span><b>45%</b></div></div>
+<h4>10回召喚の10回目（レア以上確定枠）</h4><div class="rate-list guaranteed-rates"><div><span>MYTHIC</span><b>0.5%</b></div><div><span>LEGENDARY</span><b>2%</b></div><div><span>EPIC</span><b>17.5%</b></div><div><span>RARE</span><b>80%</b></div></div><p class="muted">表示確率は各枠ごとの提供割合です。10回召喚の1〜9回目は通常枠、10回目はレア以上確定枠で抽選します。</p></div>
+<div class="card"><h3>📜 最近の召喚結果</h3><div id="gachaHistory" class="gacha-history"><div class="empty">まだ召喚履歴はありません。</div></div></div>
+</section>
 <section id="map" class="page">
 <div class="hero"><h2>🗺️ ワールドマップ</h2><p>行きたい場所を選んで冒険に出発しよう。</p></div>
 <div class="card"><h3>周辺エリア</h3><div class="map-board">
@@ -164,12 +194,16 @@
   <div id="settingsAccount" class="settings-content" hidden><h3>🔐 アカウント管理</h3><p class="muted">ログアウトするとログイン画面に戻ります。オンラインセーブはアカウントに保存されています。</p><button id="settingsLogoutButton" type="button" class="danger-button">ログアウト</button></div>
  </section>
 </div>
+<div id="gachaRevealOverlay" class="gacha-reveal-overlay" hidden aria-live="polite">
+ <div class="gacha-reveal-panel"><div class="magic-circle">✧ ✦ ✧</div><div id="gachaRevealStatus" class="gacha-reveal-status">星の光が集まっている……</div><div id="gachaRevealResults" class="gacha-reveal-results"></div><button type="button" id="gachaRevealClose" onclick="closeGachaReveal()" hidden>結果を確認</button></div>
+</div>
 <nav class="tabs">
 <button class="tab active" data-page="home" onclick="showPage('home')"><span>🏠</span>ホーム</button>
 <button class="tab" data-page="battle" onclick="showPage('battle')"><span>⚔️</span>戦闘</button>
 <button class="tab" data-page="inventory" onclick="showPage('inventory')"><span>🎒</span>バッグ</button>
 <button class="tab" data-page="craft" onclick="showPage('craft')"><span>🔨</span>製作</button>
 <button class="tab" data-page="map" onclick="showPage('map')"><span>🗺️</span>マップ</button>
+<button class="tab" data-page="gacha" onclick="showPage('gacha')"><span>✨</span>ガチャ</button>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

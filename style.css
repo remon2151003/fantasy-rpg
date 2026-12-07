@@ -166,3 +166,54 @@ header{position:relative}
 @media(max-width:390px){.settings-menu{grid-template-columns:1fr}.settings-panel{padding:12px}.global-chat-form button{padding:10px 9px}}
 
 .chat-report-button{padding:3px 7px;margin-top:4px;font-size:10px;background:#fff;color:#8a5960;border:1px solid #e5c7ca;box-shadow:none}
+
+/* ホームのショートカット */
+.home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.home-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:112px;padding:12px 7px;border-radius:12px;box-shadow:none}
+.home-shortcut span{font-size:27px}.home-shortcut b{font-size:13px}.home-shortcut small{font-size:10px;font-weight:500;opacity:.85;text-align:center}
+.map-shortcut{background:#edf6e9;color:#3d7047;border-color:#c8dec2}.gacha-shortcut{background:linear-gradient(135deg,#fff2d9,#f6e7ff);color:#77519b;border-color:#ddc4eb}
+/* ガチャ画面 */
+.gacha-hero{background:linear-gradient(125deg,#edf1ff,#f9efff 55%,#fff7e8)}
+.gacha-currency-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.gacha-currency-row>div{padding:10px;border:1px solid #d9d9ec;border-radius:10px;background:#ffffffc9;text-align:center}
+.gacha-currency-row small,.gacha-currency-row b{display:block}.gacha-currency-row small{font-size:10px;color:#718096}.gacha-currency-row b{font-size:17px;color:#77519b;margin-top:3px}
+.gacha-banner-card{overflow:hidden}
+.gacha-banner-art{position:relative;min-height:175px;margin:-14px -14px 14px;padding:20px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 35%,#fff9d8 0 3%,transparent 4%),radial-gradient(circle at 20% 20%,#ffffff55 0 2px,transparent 3px),radial-gradient(circle at 80% 30%,#ffffff66 0 2px,transparent 3px),linear-gradient(140deg,#243e72,#72549c 55%,#b78355)}
+.gacha-banner-art:before,.gacha-banner-art:after{content:"✦　✧　✦　✧　✦";position:absolute;left:0;right:0;color:#fff9d9a8;letter-spacing:8px;font-size:17px;animation:gachaTwinkle 2.8s ease-in-out infinite alternate}
+.gacha-banner-art:before{top:15px}.gacha-banner-art:after{bottom:13px;animation-delay:.8s}
+.gacha-banner-tree{font-size:55px;filter:drop-shadow(0 3px 8px #10182c80);line-height:1.1}
+.gacha-banner-title{font-size:22px;font-weight:900;letter-spacing:3px;text-shadow:0 2px 8px #151c39}.gacha-banner-subtitle{font-size:9px;letter-spacing:4px;opacity:.9;margin-top:3px}
+.gacha-banner-spark{position:absolute;top:8px;right:12px;font-size:22px;color:#fff3bc}
+@keyframes gachaTwinkle{from{opacity:.35;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
+.gacha-pickup-list{display:grid;gap:7px;margin:12px 0}
+.gacha-pickup-list>div{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:3px 8px;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fafcff}
+.gacha-pickup-list b{font-size:12px}.gacha-pickup-list small{grid-column:2;font-size:10px;color:var(--muted)}
+.pickup-rarity{grid-row:span 2;text-align:center;font-size:9px;font-weight:900;letter-spacing:.5px;padding:5px 3px;border-radius:6px}
+.pickup-rarity.mythic{color:#fff;background:linear-gradient(90deg,#5c56b7,#d45ab2,#d6a34e)}.pickup-rarity.legendary{color:#986719;background:#fff0c9}
+.gacha-pull-buttons{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:14px}
+.gacha-pull-buttons button{min-height:58px;padding:9px 5px;font-size:14px;background:linear-gradient(135deg,#5368a8,#7959a6);border-color:#5b589e}
+.gacha-pull-buttons .gacha-ten-button{background:linear-gradient(135deg,#9a6b37,#c18c43);border-color:#a97739}
+.gacha-pull-buttons small{font-size:9px;font-weight:600;opacity:.95}
+.gacha-note{line-height:1.6;margin-bottom:0}
+.exchange-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #edf1f5}.exchange-item:last-child{border-bottom:0}
+.exchange-item b,.exchange-item small{display:block}.exchange-item b{font-size:12px}.exchange-item small{font-size:10px;margin-top:3px}.exchange-item button{flex-shrink:0;padding:9px 8px;font-size:11px}
+.mythic-text{color:#9a59b6;font-weight:900}.legendary-text{color:#b78332;font-weight:900}
+.rate-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 14px}
+.rate-list>div{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fafcff;font-size:11px}
+.rate-list b{font-variant-numeric:tabular-nums}.rate-list h4{grid-column:1/-1}
+.gacha-history-row{display:grid;grid-template-columns:25px 1fr auto;gap:8px;align-items:center;padding:8px 3px;border-bottom:1px solid #edf1f5;font-size:12px}.gacha-history-row:last-child{border-bottom:0}.gacha-history-row small{font-size:10px;font-weight:800}
+.common-text{color:#687586}.uncommon-text{color:#27845c}.rare-text{color:#397ec0}.epic-text{color:#8955b6}.legendary-text{color:#b78332}.mythic-text{color:#a24eb1}
+/* 召喚演出 */
+.gacha-reveal-overlay{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:15px;background:#11182bd9;overflow:auto}
+.gacha-reveal-overlay[hidden]{display:none}
+.gacha-reveal-panel{width:min(100%,520px);max-height:90dvh;overflow:auto;padding:22px 15px;border:1px solid #d7c28a;border-radius:18px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 0%,#51467d,#202a48 62%,#151d32);box-shadow:0 0 35px #b69be755}
+.magic-circle{width:116px;height:116px;margin:0 auto 15px;border:2px solid #f6dfa2;border-radius:50%;display:grid;place-items:center;color:#ffe9a8;font-size:27px;text-shadow:0 0 15px #ffe9a8;box-shadow:0 0 0 8px #f5dda21a,0 0 28px #e8c66b88;animation:magicSpin 3s linear infinite}
+@keyframes magicSpin{to{transform:rotate(360deg)}}
+.gacha-reveal-status{font-size:16px;font-weight:900;margin-bottom:14px;color:#ffe8a8}
+.gacha-reveal-results{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left}
+.gacha-result-card{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 7px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff12;animation:revealPop .35s ease-out both}
+.gacha-result-card>span{font-size:25px;flex-shrink:0}.gacha-result-card b,.gacha-result-card small{display:block;overflow-wrap:anywhere}.gacha-result-card b{font-size:11px}.gacha-result-card small{font-size:9px;margin-top:3px;color:#e5e8f2}
+.rarity-mythic{border-color:#e4a8ed;background:linear-gradient(120deg,#714b9c88,#a64b8588)}.rarity-legendary{border-color:#e9c879;background:#9d773c55}.rarity-epic{border-color:#a98be0;background:#6f58a755}.rarity-rare{border-color:#7fb4e7;background:#477eae55}
+.gacha-reveal-panel>button{margin-top:16px;width:100%;background:#e9c77c;color:#332644;border-color:#f2d996}
+@keyframes revealPop{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@media(max-width:390px){.gacha-reveal-results{grid-template-columns:1fr}.gacha-pull-buttons{grid-template-columns:1fr 1fr}.home-shortcut{min-height:104px}.exchange-item b{font-size:11px}}

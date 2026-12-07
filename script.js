@@ -62,15 +62,15 @@ return data;
 let state=createState();
 const consumableData={healingPotion:{name:'回復薬',emoji:'🧪',desc:'HPを35回復する',effect:'heal',value:35},gentleJelly:{name:'優しい味のゼリー',emoji:'🍮',desc:'使用時、50%の確率で攻撃力が永続的に+1。外れても消費される。',effect:'permanentAtk',value:1}};
 const enemies=[
-{name:'スライム',emoji:'🟢',desc:'ぷるぷるした小さな魔物',area:'grassland',hp:24,atk:5,xp:12,gold:5,drop:'スライムゼリー',chance:1,herbChance:.3},
-{name:'ゴブリン',emoji:'👺',desc:'小ずるい森の魔物',area:'grassland',hp:38,atk:8,xp:19,gold:9,drop:'ゴブリンの牙',chance:.8,herbChance:.3},
-{name:'ワイルドウルフ',emoji:'🐺',desc:'素早い森の狩人',area:'grassland',hp:48,atk:10,xp:25,gold:12,drop:'魔獣の毛皮',chance:.8,herbChance:.3},
-{name:'トレント',emoji:'🌳',desc:'森に根を張る木の魔物',area:'grassland',hp:58,atk:9,xp:28,gold:14,drop:'木の棒',chance:.9,herbChance:.3},
-{name:'スピアー',emoji:'🐝',desc:'毒針を持つ危険な魔物',area:'grassland',hp:42,atk:11,xp:27,gold:13,drop:'小さな針',chance:.9,herbChance:.3},
-{name:'石ゴーレム',emoji:'🪨',desc:'鉱脈の浅い場所を守る石の巨人',area:'mine',hp:120,atk:16,xp:50,gold:30,drop:'石',chance:.9,herbChance:.3},
-{name:'鉄ゴーレム',emoji:'⚙️',desc:'硬い鉄の体を持つゴーレム',area:'mine',hp:190,atk:23,xp:75,gold:45,drop:'鉄鉱石',chance:.85,herbChance:.3},
-{name:'金ゴーレム',emoji:'🟡',desc:'黄金に輝く希少なゴーレム',area:'mine',hp:280,atk:31,xp:110,gold:80,drop:'金鉱石',chance:.8,herbChance:.3},
-{name:'ダイヤゴーレム',emoji:'💎',desc:'ダイヤモンドの結晶で覆われた強敵',area:'mine',hp:420,atk:42,xp:170,gold:130,drop:'ダイヤモンド',chance:.75,herbChance:.3},
+{name:'スライム',emoji:'🟢',desc:'ぷるぷるした小さな魔物',area:'grassland',hp:24,atk:5,xp:12,gold:5,drop:'スライムゼリー',chance:3,herbChance:.3},
+{name:'ゴブリン',emoji:'👺',desc:'小ずるい森の魔物',area:'grassland',hp:38,atk:8,xp:19,gold:9,drop:'ゴブリンの牙',chance:.3,herbChance:.3},
+{name:'ワイルドウルフ',emoji:'🐺',desc:'素早い森の狩人',area:'grassland',hp:68,atk:10,xp:28,gold:13,drop:'魔獣の毛皮',chance:.3,herbChance:.3},
+{name:'トレント',emoji:'🌳',desc:'森に根を張る木の魔物',area:'grassland',hp:49,atk:9,xp:24,gold:11,drop:'木の棒',chance:.3,herbChance:.3},
+{name:'スピアー',emoji:'🐝',desc:'毒針を持つ危険な魔物',area:'grassland',hp:71,atk:11,xp:34,gold:18,drop:'小さな針',chance:.3,herbChance:.3},
+{name:'石ゴーレム',emoji:'🪨',desc:'鉱脈の浅い場所を守る石の巨人',area:'mine',hp:120,atk:16,xp:50,gold:30,drop:'石',chance:.3,herbChance:.3},
+{name:'鉄ゴーレム',emoji:'⚙️',desc:'硬い鉄の体を持つゴーレム',area:'mine',hp:190,atk:23,xp:75,gold:45,drop:'鉄鉱石',chance:.3,herbChance:.3},
+{name:'金ゴーレム',emoji:'🟡',desc:'黄金に輝く希少なゴーレム',area:'mine',hp:280,atk:31,xp:110,gold:80,drop:'金鉱石',chance:.3,herbChance:.3},
+{name:'ダイヤゴーレム',emoji:'💎',desc:'ダイヤモンドの結晶で覆われた強敵',area:'mine',hp:420,atk:42,xp:170,gold:130,drop:'ダイヤモンド',chance:.3,herbChance:.3},
 {name:'レインボーゴーレム',emoji:'🌈',desc:'七色に輝く伝説のゴーレム。非常に珍しい存在',area:'mine',hp:700,atk:55,xp:350,gold:500,rainbow:true,herbChance:.5}
 ];
 const mapAreas={grassland:{name:'はじまりの草原',title:'🌿 はじまりの草原',description:'スライムやゴブリン、ワイルドウルフ、トレント、スピアーを討伐しよう。'},mine:{name:'古代の鉱脈',title:'⛏️ 古代の鉱脈',description:'石・鉄・金・ダイヤのゴーレムが鉱脈を守っている。'}};
@@ -93,7 +93,7 @@ const recipes=[
 {name:'ダイヤの盾',slot:'subweapon',rarity:'Epic',atk:0,def:22,enhanceMaterial:'ダイヤモンド',cost:{'ダイヤモンド':6,'金鉱石':2},desc:'強固なダイヤモンドの盾'},
 {name:'獣皮の胸当て',slot:'armor',rarity:'Rare',atk:0,def:6,enhanceMaterial:'魔獣の毛皮',cost:{'魔獣の毛皮':3,'ゴブリンの牙':2},desc:'森の獣皮をなめした防具'}
 ];
-const consumableRecipes=[{id:'healingPotion',name:'回復薬',emoji:'🧪',desc:'HPを35回復する消耗品',cost:{'薬草':3},amount:1},{id:'gentleJelly',name:'優しい味のゼリー',emoji:'🍮',desc:'使用時50%で攻撃力が永続的に+1（外れても消費）',cost:{'スライムゼリー':10},amount:1}];
+const consumableRecipes=[{id:'healingPotion',name:'回復薬',emoji:'🧪',desc:'HPを35回復する消耗品',cost:{'薬草':3},amount:1},{id:'gentleJelly',name:'優しい味のゼリー',emoji:'🍮',desc:'使用時50%で攻撃力が永続的に+1（外れても消費）',cost:{'スライムゼリー':6},amount:1}];
 const enhancementCosts=[{gold:100,material:2},{gold:200,material:3},{gold:300,material:4},{gold:500,material:5},{gold:800,material:6},{gold:1000,material:7},{gold:1500,material:8},{gold:2000,material:9},{gold:3000,material:10},{gold:5000,material:15}];
 const enhancementRates=[100,100,100,90,80,75,65,50,40,30];
 
@@ -592,6 +592,20 @@ document.getElementById('lv').textContent=state.level;document.getElementById('g
 document.getElementById('hpText').textContent=state.hp+' / '+state.maxHp;document.getElementById('hpBar').style.width=Math.min(100,state.hp/state.maxHp*100)+'%';
 document.getElementById('xpText').textContent=state.xp+' / '+state.level*30;document.getElementById('xpBar').style.width=Math.min(100,state.xp/(state.level*30)*100)+'%';
 document.getElementById('atk').textContent=totalAtk();document.getElementById('def').textContent=totalDef();document.getElementById('crit').textContent='5%';
+ // 登録したプレイヤー名を画面に表示
+const playerName = window.playerName ||
+  localStorage.getItem('ffrpg_username') ||
+  '冒険者';
+
+const homeName = document.getElementById('playerNameHome');
+const statusName = document.getElementById('playerNameStatus');
+const battleName = document.getElementById('playerNameBattle');
+
+if (homeName) homeName.textContent = playerName;
+if (statusName) statusName.textContent = playerName;
+if (battleName) battleName.textContent = playerName;
+const battleNameLabel = document.getElementById('playerNameBattleLabel');
+if (battleNameLabel) battleNameLabel.textContent = playerName; 
 const mainWeapon=equippedGear('weapon');document.getElementById('weaponTag').textContent=mainWeapon?.name||'なし';
 const restHpText=document.getElementById('restHpText'),restButton=document.getElementById('restButton');
 if(restHpText)restHpText.textContent=state.hp+' / '+state.maxHp;

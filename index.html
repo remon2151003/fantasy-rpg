@@ -41,7 +41,7 @@
 <main class="wrap">
 <section id="home" class="page active">
 <div class="hero">
-<h2>🏠 冒険者のホーム</h2>
+<h2>🏠 <span id="playerNameHome">冒険者</span>のホーム</h2>
 <p>ここを拠点に、準備を整えて冒険へ出発しよう。</p>
 <div class="stats">
 <div class="stat"><small>冒険者レベル</small><b id="lv">1</b></div>
@@ -50,7 +50,7 @@
 </div>
 </div>
 <div class="card">
-<div class="row"><h3>冒険者ステータス</h3><span class="tag" id="weaponTag">木の剣</span></div>
+<div class="row"><h3><span id="playerNameStatus">冒険者</span>のステータス</h3><span class="tag" id="weaponTag">木の剣</span></div>
 <div class="row"><b>HP</b><span id="hpText">100 / 100</span></div>
 <div class="bar"><span id="hpBar" style="width:100%"></span></div>
 <div class="row"><b>EXP</b><span id="xpText">0 / 30</span></div>
@@ -77,8 +77,8 @@
 <section id="battle" class="page">
 <div class="hero"><h2 id="areaTitle">🌿 はじまりの草原</h2><p id="areaDesc">草原に現れる魔物を討伐しよう。</p></div>
 <div class="card">
-<div class="row"><h3>🛡️ 冒険者ステータス</h3><span class="tag" id="battleWeapon">木の剣</span></div>
-<div class="row"><b>Lv.<span id="battleLv">1</span></b><span class="muted">冒険者</span></div>
+<div class="row"><h3>🛡️ <span id="playerNameBattle">冒険者</span>のステータス</h3><span class="tag" id="battleWeapon">木の剣</span></div>
+<div class="row"><b>Lv.<span id="battleLv">1</span></b><span class="muted"id="playerNameBattleLabel">冒険者</span></div>
 <div class="row"><b>HP</b><span id="battleHpText">100 / 100</span></div>
 <div class="bar"><span id="battleHpBar" style="width:100%"></span></div>
 <div class="row"><b>EXP</b><span id="battleXpText">0 / 30</span></div>

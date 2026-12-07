@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#182238">
 <title>ゲームタイトル | Fantasy RPG</title>
-<link rel="stylesheet" href="style.css?v=swipe1">
+<link rel="stylesheet" href="style.css?v=secure1">
 </head>
 <body>
 <header>
@@ -170,6 +170,7 @@
    <button type="button" class="settings-menu-button" data-settings-page="ranking" onclick="showSettingsPage('ranking')">🏆 プレイヤーランキング</button>
    <button type="button" class="settings-menu-button" data-settings-page="game" onclick="showSettingsPage('game')">🎮 ゲーム設定</button>
    <button type="button" class="settings-menu-button" data-settings-page="account" onclick="showSettingsPage('account')">🔐 アカウント管理</button>
+   <button type="button" id="developerMenuButton" class="settings-menu-button" data-settings-page="developer" onclick="showSettingsPage('developer')" hidden>🛠️ 開発者メニュー</button>
   </div>
   <div id="settingsProfile" class="settings-content">
    <h3>👤 プレイヤープロフィール</h3>
@@ -185,6 +186,14 @@
   </div>
   <div id="settingsGame" class="settings-content" hidden><h3>🎮 ゲーム設定</h3><p class="muted">表示・音量などの設定項目は今後追加できます。</p><div class="notice">現在、ゲームのセーブや戦闘の動作に影響する設定はありません。</div></div>
   <div id="settingsAccount" class="settings-content" hidden><h3>🔐 アカウント管理</h3><p class="muted">ログアウトするとログイン画面に戻ります。オンラインセーブはアカウントに保存されています。</p><button id="settingsLogoutButton" type="button" class="danger-button">ログアウト</button></div>
+  <div id="settingsDeveloper" class="settings-content" hidden>
+   <h3>🛠️ 開発者メニュー</h3><div class="notice">管理者アカウント専用です。付与内容は自分のテスト用セーブに反映されます。</div>
+   <label for="devGrantType">付与するもの</label>
+   <select id="devGrantType" class="dev-input"><option value="starFragments">星のカケラ（サーバー管理）</option><option value="tickets">交換チケット（サーバー管理）</option><option value="gold">ゴールド</option><option value="xp">経験値</option><option value="level">レベル</option><option value="healingPotion">回復薬</option><option value="gentleJelly">優しい味のゼリー</option><option value="material">素材</option><option value="gearCommon">Common装備</option><option value="gearRare">Rare装備</option><option value="gearEpic">Epic装備</option><option value="gearLegendary">Legendary装備</option><option value="gearMythic">Mythic装備</option></select>
+   <div id="devMaterialWrap" hidden><label for="devMaterial">素材</label><select id="devMaterial" class="dev-input"><option>木の棒</option><option>小さな針</option><option>スライムゼリー</option><option>ゴブリンの牙</option><option>魔獣の毛皮</option><option>石</option><option>鉄鉱石</option><option>金鉱石</option><option>ダイヤモンド</option><option>薬草</option></select></div>
+   <label for="devGrantAmount">追加数</label><input id="devGrantAmount" class="dev-input" type="number" min="1" max="1000000" value="100">
+   <button type="button" id="devGrantButton" onclick="runDeveloperGrant()">付与する</button><p id="devGrantStatus" class="muted" role="status"></p>
+  </div>
  </section>
 </div>
 <div id="gachaRevealOverlay" class="gacha-reveal-overlay" hidden aria-live="polite">

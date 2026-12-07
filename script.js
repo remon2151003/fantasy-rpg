@@ -1,6 +1,6 @@
 /* 初期データ */
 const initial={
-level:1,xp:0,hp:100,maxHp:100,baseAtk:8,baseDef:2,gold:30,kills:0,starFragments:0,gachaTickets:0,gachaHistory:[],
+level:1,xp:0,hp:100,maxHp:100,baseAtk:8,baseDef:2,gold:30,kills:0,starFragments:0,gachaTickets:0,gachaHistory:[],secureGachaIds:[],
 consumables:{healingPotion:2},
 mats:{'スライムゼリー':0,'ゴブリンの牙':0,'魔獣の毛皮':0,'木の棒':0,'小さな針':0,'石':0,'鉄鉱石':0,'金鉱石':0,'ダイヤモンド':0,'薬草':0},
 gear:[{name:'木の剣',rarity:'Common',slot:'weapon',atk:2,def:0,desc:'冒険者の初期装備',enhanceMaterial:'木の棒'}],
@@ -46,7 +46,7 @@ return '石';
 function createState(){
 const old=load();if(!old)return structuredClone(initial);
 const data={...structuredClone(initial),...old};
-data.mats={...initial.mats,...(old.mats||{})};data.consumables={...initial.consumables,...(old.consumables||{})};data.equipmentLevels={...(old.equipmentLevels||{})};data.starFragments=Math.max(0,Number(old.starFragments)||0);data.gachaTickets=Math.max(0,Number(old.gachaTickets)||0);data.gachaHistory=Array.isArray(old.gachaHistory)?old.gachaHistory.slice(0,30):[];data.permanentAtkBonus=Math.max(0,Number(old.permanentAtkBonus)||0);data.poisonTurns=Math.max(0,Number(old.poisonTurns)||0);
+data.mats={...initial.mats,...(old.mats||{})};data.consumables={...initial.consumables,...(old.consumables||{})};data.equipmentLevels={...(old.equipmentLevels||{})};data.starFragments=Math.max(0,Number(old.starFragments)||0);data.gachaTickets=Math.max(0,Number(old.gachaTickets)||0);data.gachaHistory=Array.isArray(old.gachaHistory)?old.gachaHistory.slice(0,30):[];data.secureGachaIds=Array.isArray(old.secureGachaIds)?old.secureGachaIds:[];data.permanentAtkBonus=Math.max(0,Number(old.permanentAtkBonus)||0);data.poisonTurns=Math.max(0,Number(old.poisonTurns)||0);
 data.activeEnemy=old.activeEnemy&&typeof old.activeEnemy==='object'?{...old.activeEnemy,name:old.activeEnemy.name==='フォレストウルフ'?'ワイルドウルフ':old.activeEnemy.name}:null;data.currentArea=old.currentArea==='mine'?'mine':'grassland';data.combatStarted=!!old.combatStarted;data.rainbowArmorGuardUsed=!!old.rainbowArmorGuardUsed;
 if(old.consumables?.healingPotion===undefined&&old.potions!==undefined)data.consumables.healingPotion=old.potions;
 delete data.potions;
@@ -607,20 +607,21 @@ function getDismantleYield(gear){
     const rarityYield={Common:1,Uncommon:3,Rare:8,Epic:20,Legendary:40,Mythic:80};
     return rarityYield[gear.rarity]||1;
 }
-function dismantleGear(index){
-    const gear=state.gear[index];
-    if(!gear)return;
+async function dismantleGear(index){
+    const gear=state.gear[index]; if(!gear)return;
     const slot=gear.slot||inferSlot(gear);
     if(state.equipment[slot]===index){alert('装備中のアイテムは分解できません。先に別の装備へ変更してください。');return;}
     const amount=getDismantleYield(gear);
-    if(!confirm(`${gear.name}を分解しますか？\n星のカケラ × ${amount}個を獲得します。\nこの操作は取り消せません。`))return;
-    state.starFragments=(state.starFragments||0)+amount;
-    state.gear.splice(index,1);
-    for(const key of Object.keys(state.equipment)){
-        if(state.equipment[key]===index)state.equipment[key]=null;
-        else if(Number.isInteger(state.equipment[key])&&state.equipment[key]>index)state.equipment[key]--;
+    const secure=!!gear.secureId;
+    const message=secure?`${gear.name}を分解しますか？\n星のカケラ × ${amount}個を獲得します。\nこの操作は取り消せません。`:`${gear.name}を分解しますか？\nこの装備は旧セーブ由来のため、星のカケラは獲得できません。\nこの操作は取り消せません。`;
+    if(!confirm(message))return;
+    if(secure){
+      try{const result=await window.rpgSecureApi({action:'dismantle',inventoryId:gear.secureId,fragments:amount});applySecureWallet(result.wallet);state.secureGachaIds=state.secureGachaIds.filter(id=>id!==gear.secureId);}
+      catch(error){alert(error.message||'サーバーで分解を確認できませんでした。');return;}
     }
-    log('♻️ '+gear.name+'を分解！ 星のカケラ × '+amount+'個を獲得した。');
+    state.gear.splice(index,1);
+    for(const key of Object.keys(state.equipment)){if(state.equipment[key]===index)state.equipment[key]=null;else if(Number.isInteger(state.equipment[key])&&state.equipment[key]>index)state.equipment[key]--;}
+    log('♻️ '+gear.name+'を分解！'+(secure?' 星のカケラ × '+amount+'個を獲得した。':' 星のカケラの獲得対象外です。'));
     save();render();
 }
 function renderDismantle(){
@@ -675,27 +676,74 @@ function addGachaReward(reward){
  if(reward.kind==='consumable'){state.consumables[reward.id]=(state.consumables[reward.id]||0)+reward.amount;return;}
  state.gear.push({...reward,enhanceMaterial:reward.enhanceMaterial||getGearMaterial(reward)});
 }
-function pullGacha(count){
+async function pullGacha(count){
  if(gachaBusy)return;
+ if(![1,10].includes(count))return;
  const cost=count===10?3000:300;
  if(state.starFragments<cost){alert('星のカケラが足りません。装備分解で集めることができます。');return;}
  if(!confirm(count===10?'星のカケラ3,000個を使って10回召喚しますか？（10回目はレア以上確定）':'星のカケラ300個を使って1回召喚しますか？'))return;
- state.starFragments-=cost;state.gachaTickets=(state.gachaTickets||0)+count;
- const results=[];
- for(let i=0;i<count;i++){const rarity=chooseRarity(count===10&&i===9);const reward=makeGachaReward(rarity);addGachaReward(reward);results.push({...reward,rarity:reward.rarity||rarity});}
- const month=getGachaMonth();
- results.forEach(result=>state.gachaHistory.unshift({date:new Date().toISOString(),month:`${month.year}-${String(month.month).padStart(2,'0')}`,name:result.name,rarity:result.rarity,emoji:result.emoji||'🎁'}));
- state.gachaHistory=state.gachaHistory.slice(0,30);
- save();render();showGachaReveal(results);
+ gachaBusy=true;
+ try{
+   const data=await window.rpgSecureApi({action:'draw',count});
+   applySecureWallet(data.wallet);
+   const results=data.results||[];
+   const month=getGachaMonth();
+   results.forEach(result=>state.gachaHistory.unshift({date:new Date().toISOString(),month:`${month.year}-${String(month.month).padStart(2,'0')}`,name:result.name,rarity:result.rarity,emoji:result.emoji||'🎁'}));
+   state.gachaHistory=state.gachaHistory.slice(0,30);
+   await refreshSecureGacha(false);
+   save();render();showGachaReveal(results);
+ }catch(error){gachaBusy=false;alert(error.message||'召喚に失敗しました。');}
+ finally{ /* 演出を閉じるまでは showGachaReveal がロックを保持 */ }
 }
-function exchangeGachaItem(key){
- const item=pickupGear[key];const cost=key==='christmasTree'?200:60;
- if(!item)return;
+async function exchangeGachaItem(key){
+ const item=pickupGear[key];if(!item)return;
+ const cost=key==='christmasTree'?200:60;
  if(state.gachaTickets<cost){alert(`交換チケットが足りません。必要：${cost}枚／所持：${state.gachaTickets}枚`);return;}
  if(!confirm(`${item.name}と交換しますか？\n交換チケットを${cost}枚使用します。`))return;
- state.gachaTickets-=cost;state.gear.push({...item,enhanceMaterial:item.enhanceMaterial||'ダイヤモンド'});
- log('🎟️ 交換所で'+item.name+'を獲得した！');save();render();alert(item.name+'を獲得しました！バッグで確認できます。');
+ try{const data=await window.rpgSecureApi({action:'exchange',key});applySecureWallet(data.wallet);await refreshSecureGacha(false);log('🎟️ 交換所で'+item.name+'を獲得した！');save();render();alert(item.name+'を獲得しました！バッグで確認できます。');}
+ catch(error){alert(error.message||'交換できませんでした。');}
 }
+function applySecureWallet(wallet){if(!wallet)return;state.starFragments=Math.max(0,Number(wallet.star_fragments)||0);state.gachaTickets=Math.max(0,Number(wallet.exchange_tickets)||0);}
+async function refreshSecureGacha(alsoRender=true){
+ if(typeof window.rpgSecureApi!=='function')return;
+ try{
+  const data=await window.rpgSecureApi({action:'wallet'});applySecureWallet(data.wallet);
+  const known=new Set(state.secureGachaIds||[]);
+  for(const row of (data.inventory||[]).reverse()){
+   if(known.has(row.id))continue;
+   const reward={...row.item,secureId:row.id};
+   addGachaReward(reward);known.add(row.id);
+  }
+  state.secureGachaIds=[...known];
+  if(alsoRender){save();render();}
+ }catch(error){console.warn('ガチャ残高の同期に失敗:',error);}
+}
+async function checkDeveloperAccess(){
+ const button=document.getElementById('developerMenuButton');if(!button||typeof window.rpgSecureApi!=='function')return;
+ try{const result=await window.rpgSecureApi({action:'admin_check'});button.hidden=!result.isAdmin;window.rpgIsAdmin=!!result.isAdmin;}
+ catch(_){button.hidden=true;window.rpgIsAdmin=false;}
+}
+async function runDeveloperGrant(){
+ if(!window.rpgIsAdmin){alert('管理者権限がありません。');return;}
+ const type=document.getElementById('devGrantType').value;const amount=Number(document.getElementById('devGrantAmount').value);const status=document.getElementById('devGrantStatus');
+ if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){status.textContent='1〜1,000,000の整数を入力してください。';return;}
+ try{
+  if(type==='starFragments'||type==='tickets'){
+   const data=await window.rpgSecureApi({action:'admin_grant',starFragments:type==='starFragments'?amount:0,tickets:type==='tickets'?amount:0});applySecureWallet(data.wallet);
+  }else if(type==='gold')state.gold+=amount;
+  else if(type==='xp'){state.xp+=amount;while(state.xp>=state.level*30){state.xp-=state.level*30;state.level++;state.maxHp+=10;state.hp=state.maxHp;}}
+  else if(type==='level'){state.level=Math.min(999,state.level+amount);state.maxHp+=10*amount;state.hp=state.maxHp;}
+  else if(type==='healingPotion'||type==='gentleJelly')state.consumables[type]=(state.consumables[type]||0)+amount;
+  else if(type==='material'){const material=document.getElementById('devMaterial').value;state.mats[material]=(state.mats[material]||0)+amount;}
+  else if(type.startsWith('gear')){
+   const rarity=type.slice(4);const pool=rarity==='Mythic'?[pickupGear.christmasTree]:rarity==='Legendary'?[pickupGear.santaCostume,pickupGear.presentBox]:recipes.filter(r=>r.rarity===rarity);
+   if(!pool.length)throw new Error('このレアリティの装備がありません。');
+   for(let i=0;i<Math.min(amount,100);i++){const g=pool[i%pool.length];state.gear.push({...g,enhanceMaterial:g.enhanceMaterial||'ダイヤモンド'});}
+  }
+  save();render();status.textContent='付与しました。';
+ }catch(error){status.textContent=error.message||'付与できませんでした。';}
+}
+
 function showGachaReveal(results){
  const overlay=document.getElementById('gachaRevealOverlay'),status=document.getElementById('gachaRevealStatus'),area=document.getElementById('gachaRevealResults'),close=document.getElementById('gachaRevealClose');
  if(!overlay||!area)return;
@@ -769,13 +817,14 @@ function openSettings(){
 }
 function closeSettings(){const overlay=document.getElementById('settingsOverlay');if(overlay)overlay.hidden=true;}
 function showSettingsPage(page){
-    ['profile','ranking','game','account'].forEach(key=>{
+    ['profile','ranking','game','account','developer'].forEach(key=>{
         const panel=document.getElementById('settings'+key.charAt(0).toUpperCase()+key.slice(1));
         if(panel)panel.hidden=key!==page;
     });
     document.querySelectorAll('.settings-menu-button').forEach(button=>button.classList.toggle('active',button.dataset.settingsPage===page));
     if(page==='profile')renderPlayerProfile();
     if(page==='ranking')loadRanking(currentRanking);
+    if(page==='developer'&&!window.rpgIsAdmin)showSettingsPage('profile');
 }
 function renderPlayerProfile(){
     const name=window.rpgPlayerName||localStorage.getItem('ffrpg_username')||'プレイヤー';
@@ -860,3 +909,6 @@ else{currentArea=state.currentArea||'grassland';newEnemy();}
 log('草原の風が吹いている……冒険を始めよう！');
 render();
 save();
+refreshSecureGacha(true);
+checkDeveloperAccess();
+document.getElementById('devGrantType')?.addEventListener('change',()=>{const el=document.getElementById('devMaterialWrap');if(el)el.hidden=document.getElementById('devGrantType').value!=='material';});

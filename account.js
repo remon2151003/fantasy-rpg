@@ -181,6 +181,12 @@
   }
   supabase = window.supabase.createClient(config.url, config.anonKey);
   window.rpgSupabase = supabase;
+  window.rpgSecureApi = async function(body) {
+    const { data, error } = await supabase.functions.invoke('rpg-secure', { body });
+    if (error) throw new Error(data?.error || error.message || 'サーバー処理に失敗しました。');
+    if (data?.error) throw new Error(data.error);
+    return data;
+  };
   (async () => {
     const { data } = await supabase.auth.getSession();
     session = data.session;

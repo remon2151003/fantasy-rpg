@@ -315,6 +315,11 @@ const element=document.getElementById('battleLog');if(!element)return;element.in
 logs.forEach(entry=>{const div=document.createElement('div');if(entry.type==='drop'){div.className='drop-log';const title=document.createElement('div');title.className='drop-title';title.textContent='✦ ITEM GET! ✦';const item=document.createElement('div');item.className='drop-item';item.textContent='🎁 '+entry.name+' × '+entry.count;div.appendChild(title);div.appendChild(item);}else{if(entry.type==='crit'||entry.type==='damage'||entry.type==='skill')div.className=entry.type;div.textContent=entry.text;}element.appendChild(div);});
 }
 function enterArea(areaId){
+        // 古代の鉱脈はレベル6以上で解放
+    if (areaId === 'mine' && state.level <= 5) {
+        alert('古代の鉱脈は冒険者レベル6から解放されます！');
+        return;
+    }
     if(!mapAreas[areaId]){alert('このエリアはまだ解放されていません。');return;}
     if(turnLocked){alert('現在の戦闘が終了するまで移動できません。');return;}
     if(enemy&&enemy.currentHp>0){

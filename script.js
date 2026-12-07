@@ -43,19 +43,39 @@ if(name.includes('石'))return '石';
 if(name.includes('胸当て'))return '魔獣の毛皮';
 return '石';
 }
+function createGearInstanceId(){
+    return 'gear-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11);
+}
+function ensureGearInstanceId(gear){
+    if(!gear)return '';
+    if(!gear.instanceId)gear.instanceId=createGearInstanceId();
+    return gear.instanceId;
+}
 function createState(){
 const old=load();if(!old)return structuredClone(initial);
 const data={...structuredClone(initial),...old};
-data.mats={...initial.mats,...(old.mats||{})};data.consumables={...initial.consumables,...(old.consumables||{})};data.equipmentLevels={...(old.equipmentLevels||{})};data.starFragments=Math.max(0,Number(old.starFragments)||0);data.gachaTickets=Math.max(0,Number(old.gachaTickets)||0);data.gachaHistory=Array.isArray(old.gachaHistory)?old.gachaHistory.slice(0,30):[];data.secureGachaIds=Array.isArray(old.secureGachaIds)?old.secureGachaIds:[];data.permanentAtkBonus=Math.max(0,Number(old.permanentAtkBonus)||0);data.poisonTurns=Math.max(0,Number(old.poisonTurns)||0);
+data.mats={...initial.mats,...(old.mats||{})};data.consumables={...initial.consumables,...(old.consumables||{})};data.equipmentLevels={...(old.equipmentLevels||{})};data.equipmentEnhancementStats={...(old.equipmentEnhancementStats||{})};data.starFragments=Math.max(0,Number(old.starFragments)||0);data.gachaTickets=Math.max(0,Number(old.gachaTickets)||0);data.gachaHistory=Array.isArray(old.gachaHistory)?old.gachaHistory.slice(0,30):[];data.secureGachaIds=Array.isArray(old.secureGachaIds)?old.secureGachaIds:[];data.permanentAtkBonus=Math.max(0,Number(old.permanentAtkBonus)||0);data.poisonTurns=Math.max(0,Number(old.poisonTurns)||0);
 data.activeEnemy=old.activeEnemy&&typeof old.activeEnemy==='object'?{...old.activeEnemy,name:old.activeEnemy.name==='フォレストウルフ'?'ワイルドウルフ':old.activeEnemy.name}:null;data.currentArea=old.currentArea==='mine'?'mine':'grassland';data.combatStarted=!!old.combatStarted;data.rainbowArmorGuardUsed=!!old.rainbowArmorGuardUsed;
 if(old.consumables?.healingPotion===undefined&&old.potions!==undefined)data.consumables.healingPotion=old.potions;
 delete data.potions;
 data.gear=Array.isArray(old.gear)&&old.gear.length?old.gear.map(g=>({...g,slot:inferSlot(g)})):structuredClone(initial.gear);
-data.gear.forEach(gear=>{gear.enhanceMaterial=gear.name==='木の剣'?'木の棒':getGearMaterial(gear);});
+// 旧データは装備名ごとに強化値を共有していたため、読み込み時に各個体へ引き継いで以後は個別管理する。
+const legacyLevels={...(old.equipmentLevels||{})};
+const legacyStats={...(old.equipmentEnhancementStats||{})};
+const usedGearIds=new Set();
+data.gear.forEach(gear=>{
+    gear.enhanceMaterial=gear.name==='木の剣'?'木の棒':getGearMaterial(gear);
+    let id=ensureGearInstanceId(gear);
+    // 以前の管理者付与で同じ個体IDが複製されていた場合も、別個体として分離する。
+    if(usedGearIds.has(id)){gear.instanceId=createGearInstanceId();id=gear.instanceId;}
+    usedGearIds.add(id);
+    if(data.equipmentLevels[id]===undefined && legacyLevels[gear.name]!==undefined)data.equipmentLevels[id]=Number(legacyLevels[gear.name])||0;
+    if(data.equipmentEnhancementStats[id]===undefined && legacyStats[gear.name]!==undefined)data.equipmentEnhancementStats[id]={...legacyStats[gear.name]};
+});
 const oldWeapon=Number.isInteger(old.weapon)?old.weapon:0;const oldEquipment=old.equipment||{};
 data.equipment={weapon:Number.isInteger(oldEquipment.weapon)?oldEquipment.weapon:oldWeapon,subweapon:Number.isInteger(oldEquipment.subweapon)?oldEquipment.subweapon:null,armor:Number.isInteger(oldEquipment.armor)?oldEquipment.armor:null};
 for(const slot of Object.keys(slotNames)){const index=data.equipment[slot];if(index!==null&&(!data.gear[index]||data.gear[index].slot!==slot)){data.equipment[slot]=data.gear.findIndex(g=>g.slot===slot);if(data.equipment[slot]<0)data.equipment[slot]=null;}}
-if(data.equipment.weapon===null){data.gear.push({...initial.gear[0]});data.equipment.weapon=data.gear.length-1;}
+if(data.equipment.weapon===null){data.gear.push({...initial.gear[0],instanceId:createGearInstanceId()});data.equipment.weapon=data.gear.length-1;}
 data.level=Math.max(1,Number(data.level)||1);data.xp=Math.max(0,Number(data.xp)||0);data.maxHp=Math.max(1,Number(data.maxHp)||100);data.hp=Math.max(0,Math.min(Number(data.hp)||0,data.maxHp));data.gold=Math.max(0,Number(data.gold)||0);data.kills=Math.max(0,Number(data.kills)||0);
 return data;
 }
@@ -100,7 +120,9 @@ const enhancementRates=[100,100,100,90,80,75,65,50,40,30];
 function getEnhancementLevel(gear){
     if(!gear)return 0;
     state.equipmentLevels??={};
-    return Number(state.equipmentLevels[gear.name])||0;
+    const id=ensureGearInstanceId(gear);
+    // 古いセーブの名前キーからの移行保険
+    return Number(state.equipmentLevels[id])||0;
 }
 
 /* 強化によって増えた攻撃力・防御力 */
@@ -109,9 +131,9 @@ function getEnhancementBonus(gear){
 
     state.equipmentEnhancementStats??={};
 
-    const name=gear.name;
+    const id=ensureGearInstanceId(gear);
     const level=getEnhancementLevel(gear);
-    let stats=state.equipmentEnhancementStats[name];
+    let stats=state.equipmentEnhancementStats[id];
 
     // 古いセーブデータの強化分を引き継ぐ
     if(!stats){
@@ -122,7 +144,7 @@ function getEnhancementBonus(gear){
             def:slot==='armor'?level*2:0
         };
 
-        state.equipmentEnhancementStats[name]=stats;
+        state.equipmentEnhancementStats[id]=stats;
     }
 
     return {
@@ -165,7 +187,7 @@ function enhanceGear(gear){
 
     if(success){
         // 強化レベルを上げる
-        state.equipmentLevels[gear.name]=level+1;
+        state.equipmentLevels[ensureGearInstanceId(gear)]=level+1;
 
         // 強化ボーナスを取得
         const bonus=Math.floor(Math.random()*3)+1;
@@ -191,7 +213,7 @@ function enhanceGear(gear){
             );
         }
 
-        state.equipmentEnhancementStats[gear.name]=stats;
+        state.equipmentEnhancementStats[ensureGearInstanceId(gear)]=stats;
 
     }else{
         log(
@@ -267,7 +289,7 @@ function getGearEffectText(gear){
     return '';
 }
 function rollDrop(chance){return Math.random()<Math.min(1,chance*dropRateMultiplier());}
-function addGearDrop(gear){state.gear.push({...gear,enhanceMaterial:getGearMaterial(gear)});logDrop(gear.name,1);}
+function addGearDrop(gear){state.gear.push({...gear,instanceId:createGearInstanceId(),enhanceMaterial:getGearMaterial(gear)});logDrop(gear.name,1);}
 /* 休息の間 */
 function restAtHome(){
 
@@ -598,7 +620,7 @@ consumeMaterials(recipe.cost);state.consumables[recipe.id]=(state.consumables[re
 }
 function craft(index){
 const recipe=recipes[index];if(!recipe)return;if(!hasMaterials(recipe.cost)){const missing=Object.entries(recipe.cost).find(([material,count])=>(state.mats[material]||0)<count);alert('素材が足りません：'+missing[0]);return;}
-consumeMaterials(recipe.cost);state.gear.push({name:recipe.name,rarity:recipe.rarity,slot:recipe.slot,atk:recipe.atk,def:recipe.def,enhanceMaterial:recipe.enhanceMaterial,desc:recipe.desc});log(recipe.name+'を製作した！');save();render();alert(recipe.name+'を製作しました！');
+consumeMaterials(recipe.cost);state.gear.push({name:recipe.name,rarity:recipe.rarity,slot:recipe.slot,atk:recipe.atk,def:recipe.def,enhanceMaterial:recipe.enhanceMaterial,desc:recipe.desc,instanceId:createGearInstanceId()});log(recipe.name+'を製作した！');save();render();alert(recipe.name+'を製作しました！');
 }
 function equip(index){
 const gear=state.gear[index];if(!gear)return;const slot=gear.slot||inferSlot(gear);if(!slotNames[slot])return;state.equipment[slot]=index;save();render();log(gear.name+'を'+slotNames[slot]+'に装備した！');if(gear.name==='虹玉')log('🌈 虹玉の効果発動！ アイテムドロップ率が1.5倍になった！');
@@ -619,19 +641,79 @@ async function dismantleGear(index){
       try{const result=await window.rpgSecureApi({action:'dismantle',inventoryId:gear.secureId,fragments:amount});applySecureWallet(result.wallet);state.secureGachaIds=state.secureGachaIds.filter(id=>id!==gear.secureId);}
       catch(error){alert(error.message||'サーバーで分解を確認できませんでした。');return;}
     }
+    const removedId=ensureGearInstanceId(gear);
     state.gear.splice(index,1);
+    delete state.equipmentLevels?.[removedId];
+    delete state.equipmentEnhancementStats?.[removedId];
     for(const key of Object.keys(state.equipment)){if(state.equipment[key]===index)state.equipment[key]=null;else if(Number.isInteger(state.equipment[key])&&state.equipment[key]>index)state.equipment[key]--;}
     log('♻️ '+gear.name+'を分解！'+(secure?' 星のカケラ × '+amount+'個を獲得した。':' 星のカケラの獲得対象外です。'));
     save();render();
 }
+function getDismantleCandidates(){
+    return state.gear.map((gear,index)=>({gear,index}))
+        .filter(({gear,index})=>state.equipment[gear.slot||inferSlot(gear)]!==index);
+}
+async function dismantleGearBatch(rarity='all'){
+    const candidates=getDismantleCandidates().filter(({gear})=>rarity==='all'||(gear.rarity||'Common')===rarity);
+    if(!candidates.length){alert('分解できる対象装備がありません。');return;}
+    const fragments=candidates.reduce((sum,{gear})=>sum+(gear.secureId?getDismantleYield(gear):0),0);
+    const legacyCount=candidates.filter(({gear})=>!gear.secureId).length;
+    const label=rarity==='all'?'すべて':rarity;
+    let message=`${label}の装備 ${candidates.length}個を一括分解しますか？\n`;
+    message+=`獲得予定：星のカケラ × ${fragments}個`;
+    if(legacyCount)message+=`\n※旧セーブ由来の${legacyCount}個は星のカケラ獲得対象外です。`;
+    message+='\nこの操作は取り消せません。';
+    if(!confirm(message))return;
+
+    let completed=0,earned=0;
+    for(const entry of candidates){
+        // 配列の位置ではなく個体IDで再検索し、削除後のindexずれを防ぐ。
+        const id=ensureGearInstanceId(entry.gear);
+        const index=state.gear.findIndex(item=>item.instanceId===id);
+        if(index<0)continue;
+        const gear=state.gear[index];
+        if(gear.secureId){
+            try{
+                const amount=getDismantleYield(gear);
+                const result=await window.rpgSecureApi({action:'dismantle',inventoryId:gear.secureId,fragments:amount});
+                applySecureWallet(result.wallet);
+                state.secureGachaIds=state.secureGachaIds.filter(itemId=>itemId!==gear.secureId);
+                earned+=amount;
+            }catch(error){
+                save();render();
+                alert(`${completed}個を分解しました。\nサーバー確認に失敗したため、残りは分解していません。\n${error.message||'通信エラー'}`);
+                return;
+            }
+        }
+        state.gear.splice(index,1);
+        delete state.equipmentLevels?.[id];
+        delete state.equipmentEnhancementStats?.[id];
+        for(const key of Object.keys(state.equipment)){
+            if(state.equipment[key]===index)state.equipment[key]=null;
+            else if(Number.isInteger(state.equipment[key])&&state.equipment[key]>index)state.equipment[key]--;
+        }
+        completed++;
+    }
+    log(`♻️ 一括分解：${completed}個の装備を分解！ 星のカケラ × ${earned}個を獲得。`);
+    save();render();
+    alert(`${completed}個の装備を分解しました。\n星のカケラを${earned}個獲得しました。`);
+}
 function renderDismantle(){
     const area=document.getElementById('dismantleList');if(!area)return;
-    const list=state.gear.map((gear,index)=>({gear,index})).filter(({gear,index})=>state.equipment[gear.slot||inferSlot(gear)]!==index);
-    if(!list.length){area.innerHTML='<div class="empty">分解できる装備がありません。装備中のアイテムは表示されません。</div>';return;}
-    area.innerHTML=list.map(({gear,index})=>{
+    const list=getDismantleCandidates();
+    const rarities=['Common','Uncommon','Rare','Epic','Legendary','Mythic'];
+    const counts=Object.fromEntries(rarities.map(rarity=>[rarity,list.filter(({gear})=>(gear.rarity||'Common')===rarity).length]));
+    const totalFragments=list.reduce((sum,{gear})=>sum+(gear.secureId?getDismantleYield(gear):0),0);
+    let html=`<div class="dismantle-bulk-panel"><div class="itemname">一括分解</div><div class="muted">装備中のアイテムは対象外です。分解前に確認画面が表示されます。</div><div class="dismantle-bulk-buttons">`;
+    html+=rarities.map(rarity=>`<button class="secondary" onclick="dismantleGearBatch('${rarity}')" ${counts[rarity]===0?'disabled':''}>${rarity}だけ (${counts[rarity]})</button>`).join('');
+    html+=`<button class="secondary" onclick="dismantleGearBatch('all')" ${list.length===0?'disabled':''}>すべて一括分解 (${list.length})</button></div><div class="muted">分解可能：${list.length}個 ／ 星のカケラ獲得対象の合計：${totalFragments}個分</div></div>`;
+    if(!list.length){area.innerHTML=html+'<div class="empty">分解できる装備がありません。装備中のアイテムは表示されません。</div>';return;}
+    html+=list.map(({gear,index})=>{
         const amount=getDismantleYield(gear);
-        return `<div class="item dismantle-item"><div><div class="itemname">${gear.name} <span class="rarity ${gear.rarity||'Common'}">${gear.rarity||'Common'}</span></div><div class="muted">分解報酬：✨ 星のカケラ × ${amount}個</div></div><button class="secondary dismantle-button" onclick="dismantleGear(${index})">分解</button></div>`;
+        const reward=gear.secureId?`✨ 星のカケラ × ${amount}個`:'旧セーブ由来・星のカケラ対象外';
+        return `<div class="item dismantle-item"><div><div class="itemname">${gear.name} <span class="rarity ${gear.rarity||'Common'}">${gear.rarity||'Common'}</span></div><div class="muted">分解報酬：${reward}</div></div><button class="secondary dismantle-button" onclick="dismantleGear(${index})">分解</button></div>`;
     }).join('');
+    area.innerHTML=html;
 }
 
 function setCraftFilter(filter){if(!slotNames[filter])return;craftFilter=filter;document.querySelectorAll('.craft-category-button').forEach(button=>button.classList.toggle('active',button.dataset.craftFilter===filter));renderCraftRecipes();}
@@ -672,9 +754,60 @@ function makeGachaReward(rarity){
  return {kind:'material',name:'薬草',rarity,emoji:'🌿',amount:1};
 }
 function addGachaReward(reward){
- if(reward.kind==='material'){state.mats[reward.name]=(state.mats[reward.name]||0)+reward.amount;return;}
- if(reward.kind==='consumable'){state.consumables[reward.id]=(state.consumables[reward.id]||0)+reward.amount;return;}
- state.gear.push({...reward,enhanceMaterial:reward.enhanceMaterial||getGearMaterial(reward)});
+ if(!reward)return;
+ if(reward.kind==='material'){
+  const amount=Math.max(1,Number(reward.amount)||1);
+  state.mats[reward.name]=(state.mats[reward.name]||0)+amount;return;
+ }
+ if(reward.kind==='consumable'){
+  const id=reward.id||Object.entries(consumableData).find(([key,item])=>item.name===reward.name)?.[0];
+  if(!id||!consumableData[id])return;
+  state.consumables[id]=(state.consumables[id]||0)+Math.max(1,Number(reward.amount)||1);return;
+ }
+ const gear={...reward,enhanceMaterial:reward.enhanceMaterial||getGearMaterial(reward)};
+ gear.instanceId=createGearInstanceId();
+ state.gear.push(gear);
+}
+function getGachaRewardKind(reward){
+ if(reward?.kind==='material'||reward?.kind==='consumable'||reward?.kind==='gear')return reward.kind;
+ if(reward?.id && consumableData[reward.id])return 'consumable';
+ if(Object.values(consumableData).some(item=>item.name===reward?.name))return 'consumable';
+ const knownGear=[...recipes,...Object.values(pickupGear)];
+ if(reward?.slot||knownGear.some(item=>item.name===reward?.name)||['Mythic','Legendary'].includes(reward?.rarity))return 'gear';
+ return 'material';
+}
+function addMissingGachaRewards(results,before){
+ const importedGear=new Map(),importedMats={},importedConsumables={};
+ for(const gear of state.gear){const key=(gear.name||'')+'|'+(gear.rarity||'');importedGear.set(key,(importedGear.get(key)||0)+1);}
+ for(const [name,count] of Object.entries(state.mats||{}))importedMats[name]=Math.max(0,(count||0)-(before.mats[name]||0));
+ for(const [id,count] of Object.entries(state.consumables||{}))importedConsumables[id]=Math.max(0,(count||0)-(before.consumables[id]||0));
+ const oldGear=before.gear;
+ for(const [key,count] of oldGear)importedGear.set(key,Math.max(0,(importedGear.get(key)||0)-count));
+ for(const resultRaw of results){
+  const result=resultRaw?.item&&typeof resultRaw.item==='object'?resultRaw.item:resultRaw;
+  const kind=getGachaRewardKind(result);
+  if(kind==='gear'){
+   const key=(result.name||'')+'|'+(result.rarity||'');
+   const remaining=importedGear.get(key)||0;
+   if(remaining>0)importedGear.set(key,remaining-1);
+   else {
+    const base=[...recipes,...Object.values(pickupGear)].find(item=>item.name===result.name)||{};
+    addGachaReward({...base,...result,kind:'gear'});
+   }
+  }else if(kind==='material'){
+   const name=result.name;
+   const amount=Math.max(1,Number(result.amount)||1);
+   const covered=importedMats[name]||0;
+   if(covered>=amount)importedMats[name]=covered-amount;
+   else {const missing=amount-covered;importedMats[name]=0;addGachaReward({...result,kind:'material',amount:missing});}
+  }else{
+   const id=result.id||Object.entries(consumableData).find(([key,item])=>item.name===result.name)?.[0];
+   const amount=Math.max(1,Number(result.amount)||1);
+   const covered=importedConsumables[id]||0;
+   if(covered>=amount)importedConsumables[id]=covered-amount;
+   else {const missing=amount-covered;importedConsumables[id]=0;addGachaReward({...result,id,kind:'consumable',amount:missing});}
+  }
+ }
 }
 async function pullGacha(count){
  if(gachaBusy)return;
@@ -686,11 +819,19 @@ async function pullGacha(count){
  try{
    const data=await window.rpgSecureApi({action:'draw',count});
    applySecureWallet(data.wallet);
-   const results=data.results||[];
+   const results=(data.results||[]).map(result=>result?.item&&typeof result.item==='object'?{...result.item}:result);
+   const before={
+    gear:new Map(),
+    mats:{...(state.mats||{})},
+    consumables:{...(state.consumables||{})}
+   };
+   for(const gear of state.gear){const key=(gear.name||'')+'|'+(gear.rarity||'');before.gear.set(key,(before.gear.get(key)||0)+1);}
    const month=getGachaMonth();
-   results.forEach(result=>state.gachaHistory.unshift({date:new Date().toISOString(),month:`${month.year}-${String(month.month).padStart(2,'0')}`,name:result.name,rarity:result.rarity,emoji:result.emoji||'🎁'}));
+   results.forEach(result=>state.gachaHistory.unshift({date:new Date().toISOString(),month:`${month.year}-${String(month.month).padStart(2,'0')}`,name:result.name||'獲得アイテム',rarity:result.rarity||'Common',emoji:result.emoji||'🎁'}));
    state.gachaHistory=state.gachaHistory.slice(0,30);
    await refreshSecureGacha(false);
+   // サーバーの所持品一覧に未反映の結果もバッグへ補完する（反映済み分は重複追加しない）。
+   addMissingGachaRewards(results,before);
    save();render();showGachaReveal(results);
  }catch(error){gachaBusy=false;alert(error.message||'召喚に失敗しました。');}
  finally{ /* 演出を閉じるまでは showGachaReveal がロックを保持 */ }
@@ -723,6 +864,28 @@ async function checkDeveloperAccess(){
  try{const result=await window.rpgSecureApi({action:'admin_check'});button.hidden=!result.isAdmin;window.rpgIsAdmin=!!result.isAdmin;}
  catch(_){button.hidden=true;window.rpgIsAdmin=false;}
 }
+function getDeveloperItemCatalog(){
+ const items=[];
+ const gearByName=new Map();
+ [...recipes,...Object.values(pickupGear),...(state.gear||[])].forEach(gear=>{
+  if(!gear||!gear.name)return;
+  if(!gearByName.has(gear.name))gearByName.set(gear.name,{kind:'gear',key:'gear:'+gear.name,name:gear.name,rarity:gear.rarity||'Common',value:gear});
+ });
+ items.push(...gearByName.values());
+ Object.keys(state.mats||{}).forEach(name=>items.push({kind:'material',key:'material:'+name,name,rarity:'素材',value:name}));
+ Object.entries(consumableData).forEach(([id,item])=>items.push({kind:'consumable',key:'consumable:'+id,name:item.name,rarity:'消耗品',value:id}));
+ return items;
+}
+function renderDeveloperItemOptions(){
+ const select=document.getElementById('devItemSelect');
+ if(!select)return;
+ const category=document.getElementById('devItemCategory')?.value||'all';
+ const query=(document.getElementById('devItemSearch')?.value||'').trim().toLowerCase();
+ const previous=select.value;
+ const items=getDeveloperItemCatalog().filter(item=>(category==='all'||item.kind===category)&&(item.name+' '+item.rarity).toLowerCase().includes(query));
+ select.innerHTML=items.length?items.map(item=>`<option value="${escapeHTML(item.key)}">${escapeHTML(item.name)} · ${escapeHTML(item.rarity)}</option>`).join(''):'<option value="">該当するアイテムがありません</option>';
+ if(items.some(item=>item.key===previous))select.value=previous;
+}
 async function runDeveloperGrant(){
  if(!window.rpgIsAdmin){alert('管理者権限がありません。');return;}
  const type=document.getElementById('devGrantType').value;const amount=Number(document.getElementById('devGrantAmount').value);const status=document.getElementById('devGrantStatus');
@@ -735,10 +898,25 @@ async function runDeveloperGrant(){
   else if(type==='level'){state.level=Math.min(999,state.level+amount);state.maxHp+=10*amount;state.hp=state.maxHp;}
   else if(type==='healingPotion'||type==='gentleJelly')state.consumables[type]=(state.consumables[type]||0)+amount;
   else if(type==='material'){const material=document.getElementById('devMaterial').value;state.mats[material]=(state.mats[material]||0)+amount;}
+  else if(type==='namedItem'){
+   const selectedKey=document.getElementById('devItemSelect')?.value;
+   const item=getDeveloperItemCatalog().find(entry=>entry.key===selectedKey);
+   if(!item)throw new Error('付与するアイテムを選択してください。');
+   if(item.kind==='material')state.mats[item.value]=(state.mats[item.value]||0)+amount;
+   else if(item.kind==='consumable')state.consumables[item.value]=(state.consumables[item.value]||0)+amount;
+   else if(item.kind==='gear'){
+    if(amount>100)throw new Error('装備の一括付与は100個までです。');
+    for(let i=0;i<amount;i++){
+     const gear={...item.value,enhanceMaterial:item.value.enhanceMaterial||getGearMaterial(item.value)};
+     gear.instanceId=createGearInstanceId();
+     state.gear.push(gear);
+    }
+   }
+  }
   else if(type.startsWith('gear')){
    const rarity=type.slice(4);const pool=rarity==='Mythic'?[pickupGear.christmasTree]:rarity==='Legendary'?[pickupGear.santaCostume,pickupGear.presentBox]:recipes.filter(r=>r.rarity===rarity);
    if(!pool.length)throw new Error('このレアリティの装備がありません。');
-   for(let i=0;i<Math.min(amount,100);i++){const g=pool[i%pool.length];state.gear.push({...g,enhanceMaterial:g.enhanceMaterial||'ダイヤモンド'});}
+   for(let i=0;i<Math.min(amount,100);i++){const g=pool[i%pool.length];state.gear.push({...g,instanceId:createGearInstanceId(),enhanceMaterial:g.enhanceMaterial||'ダイヤモンド'});}
   }
   save();render();status.textContent='付与しました。';
  }catch(error){status.textContent=error.message||'付与できませんでした。';}
@@ -911,4 +1089,15 @@ render();
 save();
 refreshSecureGacha(true);
 checkDeveloperAccess();
-document.getElementById('devGrantType')?.addEventListener('change',()=>{const el=document.getElementById('devMaterialWrap');if(el)el.hidden=document.getElementById('devGrantType').value!=='material';});
+function updateDeveloperGrantFields(){
+ const type=document.getElementById('devGrantType')?.value;
+ const materialWrap=document.getElementById('devMaterialWrap');
+ const namedWrap=document.getElementById('devNamedItemWrap');
+ if(materialWrap)materialWrap.hidden=type!=='material';
+ if(namedWrap)namedWrap.hidden=type!=='namedItem';
+ if(type==='namedItem')renderDeveloperItemOptions();
+}
+document.getElementById('devGrantType')?.addEventListener('change',updateDeveloperGrantFields);
+document.getElementById('devItemSearch')?.addEventListener('input',renderDeveloperItemOptions);
+document.getElementById('devItemCategory')?.addEventListener('change',renderDeveloperItemOptions);
+updateDeveloperGrantFields();

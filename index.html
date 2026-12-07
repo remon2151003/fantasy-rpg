@@ -9,6 +9,7 @@
 </head>
 <body>
 <header>
+<button id="settingsOpenButton" class="settings-open-button" type="button" onclick="openSettings()" aria-label="設定を開く">⚙️</button>
 <div class="logo">✧ ゲームタイトル ✧</div>
 <div class="subtitle">シンプル操作で楽しむファンタジーRPG</div>
 </header>
@@ -41,7 +42,7 @@
 <main class="wrap">
 <section id="home" class="page active">
 <div class="hero">
-<h2>🏠 <span id="playerNameHome">冒険者</span>のホーム</h2>
+<h2>🏠 冒険者のホーム</h2>
 <p>ここを拠点に、準備を整えて冒険へ出発しよう。</p>
 <div class="stats">
 <div class="stat"><small>冒険者レベル</small><b id="lv">1</b></div>
@@ -50,7 +51,7 @@
 </div>
 </div>
 <div class="card">
-<div class="row"><h3><span id="playerNameStatus">冒険者</span>のステータス</h3><span class="tag" id="weaponTag">木の剣</span></div>
+<div class="row"><h3>冒険者ステータス</h3><span class="tag" id="weaponTag">木の剣</span></div>
 <div class="row"><b>HP</b><span id="hpText">100 / 100</span></div>
 <div class="bar"><span id="hpBar" style="width:100%"></span></div>
 <div class="row"><b>EXP</b><span id="xpText">0 / 30</span></div>
@@ -69,16 +70,22 @@
 <button id="restButton" onclick="restAtHome()" style="width:100%;margin-top:10px">🛏️ 休息する（10 G）</button>
 <div class="item" style="margin-top:12px"><div><div class="itemname">🐾 相棒の部屋</div><div class="muted">相棒の仲間化・育成機能を追加予定。</div></div><span class="tag">準備中</span></div>
 </div>
-<div class="card">
-<h3>冒険のヒント</h3>
-<p class="muted">敵を倒して薬草を集め、回復薬を製作しよう。鉱脈には石・鉄・金・ダイヤのゴーレムが潜んでいる。ごくまれにレインボーゴーレムも出現する。</p>
+<div class="card chat-card">
+<div class="row"><h3>🌐 全チャット</h3><span class="tag">全プレイヤー共通</span></div>
+<p class="muted">みんなが読めるチャットです。個人情報やパスワードは絶対に書かないでください。</p>
+<div id="globalChatMessages" class="global-chat-messages" aria-live="polite"><div class="empty">チャットを読み込んでいます...</div></div>
+<form id="globalChatForm" class="global-chat-form">
+<input id="globalChatInput" maxlength="300" autocomplete="off" placeholder="メッセージ（300文字以内）" aria-label="チャットメッセージ">
+<button type="submit">送信</button>
+</form>
+<p id="globalChatStatus" class="muted chat-status">投稿は全プレイヤーに公開されます。</p>
 </div>
 </section>
 <section id="battle" class="page">
 <div class="hero"><h2 id="areaTitle">🌿 はじまりの草原</h2><p id="areaDesc">草原に現れる魔物を討伐しよう。</p></div>
 <div class="card">
-<div class="row"><h3>🛡️ <span id="playerNameBattle">冒険者</span>のステータス</h3><span class="tag" id="battleWeapon">木の剣</span></div>
-<div class="row"><b>Lv.<span id="battleLv">1</span></b><span class="muted"id="playerNameBattleLabel">冒険者</span></div>
+<div class="row"><h3>🛡️ 冒険者ステータス</h3><span class="tag" id="battleWeapon">木の剣</span></div>
+<div class="row"><b>Lv.<span id="battleLv">1</span></b><span class="muted">冒険者</span></div>
 <div class="row"><b>HP</b><span id="battleHpText">100 / 100</span></div>
 <div class="bar"><span id="battleHpBar" style="width:100%"></span></div>
 <div class="row"><b>EXP</b><span id="battleXpText">0 / 30</span></div>
@@ -115,6 +122,7 @@
 <button class="craft-category-button" data-craft-filter="armor" onclick="setCraftFilter('armor')">🥋 防具</button>
 </div><div id="recipeList" class="craft-recipe-list"></div></div>
 <div class="card"><h3>⚒️ 装備強化</h3><div class="muted">強化すると攻撃力・防御力が上昇する。失敗すると素材とゴールドを消費するよ。</div><div id="enhancementArea"></div></div>
+<div class="card"><h3>♻️ 装備分解</h3><p class="muted">不要な装備を分解して素材に戻します。装備中のアイテムは分解できません。</p><div id="dismantleList"></div></div>
 <div class="card"><h3>装備中</h3><div id="equipped"></div></div>
 </section>
 <section id="map" class="page">
@@ -122,11 +130,7 @@
 <div class="card"><h3>周辺エリア</h3><div class="map-board">
 <div class="map-label" style="left:7%;top:8%">緑の大地</div><div class="map-label" style="right:7%;bottom:8%">古代遺跡方面</div><div class="map-path"></div>
 <button class="map-node current" style="left:23%;top:43%" onclick="enterArea('grassland')"><span class="map-emoji">🌿</span>はじまりの草原<small>通常モンスター</small></button>
- <button class="map-node danger" style="left:75%;top:29%" onclick="enterArea('mine')">
-    <span class="map-emoji">⛏️</span>
-    古代の鉱脈
-    <small>冒険者レベル6で解放</small>
-</button>
+<button class="map-node danger" style="left:75%;top:29%" onclick="enterArea('mine')"><span class="map-emoji">⛏️</span>古代の鉱脈<small>各種ゴーレム出現</small></button>
 </div><div class="map-caption">道をたどって各地を巡ろう。新しいエリアは今後のアップデートで追加予定。</div></div>
 <div class="card"><h3>📍 エリア情報</h3>
 <div class="item"><div><div class="itemname">🌿 はじまりの草原</div><div class="muted">スライム・ゴブリン・フォレストウルフが出現。</div></div><button onclick="enterArea('grassland')">出発</button></div>
@@ -135,6 +139,31 @@
 </section>
 <footer>ゲームタイトル prototype · セーブデータはアカウントにオンライン保存されます</footer>
 </main>
+<div id="settingsOverlay" class="settings-overlay" hidden>
+ <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-heading"><h2 id="settingsTitle">⚙️ 設定</h2><button type="button" class="secondary settings-close" onclick="closeSettings()" aria-label="閉じる">✕</button></div>
+  <div class="settings-menu">
+   <button type="button" class="settings-menu-button active" data-settings-page="profile" onclick="showSettingsPage('profile')">👤 プレイヤープロフィール</button>
+   <button type="button" class="settings-menu-button" data-settings-page="ranking" onclick="showSettingsPage('ranking')">🏆 プレイヤーランキング</button>
+   <button type="button" class="settings-menu-button" data-settings-page="game" onclick="showSettingsPage('game')">🎮 ゲーム設定</button>
+   <button type="button" class="settings-menu-button" data-settings-page="account" onclick="showSettingsPage('account')">🔐 アカウント管理</button>
+  </div>
+  <div id="settingsProfile" class="settings-content">
+   <h3>👤 プレイヤープロフィール</h3>
+   <div class="profile-summary"><div class="profile-avatar">🧙</div><div><strong id="profilePlayerName">プレイヤー</strong><div class="muted">冒険者プロフィール</div></div></div>
+   <div class="profile-stats"><div><small>レベル</small><b id="profileLevel">1</b></div><div><small>討伐数</small><b id="profileKills">0</b></div><div><small>ゴールド</small><b id="profileGold">0 G</b></div></div>
+   <p class="muted" id="profileEquipment">装備情報を読み込みます。</p>
+  </div>
+  <div id="settingsRanking" class="settings-content" hidden>
+   <h3>🏆 プレイヤーランキング</h3>
+   <div class="ranking-tabs"><button type="button" class="secondary active" data-ranking="level" onclick="loadRanking('level')">レベル順</button><button type="button" class="secondary" data-ranking="kills" onclick="loadRanking('kills')">討伐数順</button></div>
+   <div id="rankingList"><div class="empty">ランキングを読み込んでください。</div></div>
+   <button type="button" class="secondary" onclick="loadRanking(currentRanking||'level')">🔄 更新</button>
+  </div>
+  <div id="settingsGame" class="settings-content" hidden><h3>🎮 ゲーム設定</h3><p class="muted">表示・音量などの設定項目は今後追加できます。</p><div class="notice">現在、ゲームのセーブや戦闘の動作に影響する設定はありません。</div></div>
+  <div id="settingsAccount" class="settings-content" hidden><h3>🔐 アカウント管理</h3><p class="muted">ログアウトするとログイン画面に戻ります。オンラインセーブはアカウントに保存されています。</p><button id="settingsLogoutButton" type="button" class="danger-button">ログアウト</button></div>
+ </section>
+</div>
 <nav class="tabs">
 <button class="tab active" data-page="home" onclick="showPage('home')"><span>🏠</span>ホーム</button>
 <button class="tab" data-page="battle" onclick="showPage('battle')"><span>⚔️</span>戦闘</button>
@@ -142,7 +171,7 @@
 <button class="tab" data-page="craft" onclick="showPage('craft')"><span>🔨</span>製作</button>
 <button class="tab" data-page="map" onclick="showPage('map')"><span>🗺️</span>マップ</button>
 </nav>
-<button id="logoutButton" class="logout-button" type="button">ログアウト</button>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="account.js"></script>

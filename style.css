@@ -134,3 +134,35 @@ footer{text-align:center;color:#98a4b4;font-size:10px;padding:22px}
 #recoveryAcknowledge{width:100%;margin-top:10px}
 .logout-button{position:fixed;top:10px;right:10px;z-index:20;padding:6px 9px;font-size:11px;background:#fff;color:#52677f;border-color:var(--line)}
 body.account-locked main,body.account-locked nav,body.account-locked footer,body.account-locked .logout-button{display:none}
+
+
+/* 設定メニュー */
+header{position:relative}
+.settings-open-button{position:absolute;left:10px;top:10px;width:42px;height:42px;padding:0;font-size:20px;background:#f2f6fb;color:#405875;border:1px solid var(--line);box-shadow:none}
+.settings-overlay{position:fixed;inset:0;z-index:1000;background:#14223899;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.settings-overlay[hidden]{display:none}
+.settings-panel{width:min(100%,560px);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;border-radius:16px;padding:16px;box-shadow:0 12px 40px #14223840;margin:auto}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.settings-heading h2{font-size:19px;margin:0}
+.settings-close{width:38px;height:38px;padding:0;font-size:17px}
+.settings-menu{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:15px}
+.settings-menu-button{padding:10px 7px;font-size:12px;background:#f5f7fa;color:#52677f;border:1px solid var(--line);box-shadow:none}
+.settings-menu-button.active{background:#eaf3ff;border-color:#8eb4df;color:#326ba8}
+.settings-content{border-top:1px solid var(--line);padding-top:13px}
+.settings-content h3{margin:0 0 12px;font-size:15px}
+.profile-summary{display:flex;align-items:center;gap:12px;padding:12px;border-radius:11px;background:#f4f8fd}
+.profile-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#e3edf8;font-size:27px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.profile-stats>div{padding:10px 5px;border:1px solid var(--line);border-radius:9px;text-align:center}
+.profile-stats small,.profile-stats b{display:block}.profile-stats small{font-size:10px;color:var(--muted)}.profile-stats b{font-size:16px;margin-top:4px}
+.ranking-tabs{display:flex;gap:7px;margin-bottom:10px}.ranking-tabs button{flex:1}.ranking-tabs button.active{background:#eaf3ff;border-color:#8eb4df;color:#326ba8}
+.ranking-row{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:10px 5px;border-bottom:1px solid #edf1f5;font-size:12px}
+.ranking-rank{font-weight:900;color:#b78332;text-align:center}.ranking-player{font-weight:800;overflow-wrap:anywhere}.ranking-value{font-weight:800;color:#326ba8}
+.danger-button{background:#fff1f1;color:#b84444;border-color:#e5b7b7;width:100%;margin-top:8px}
+/* 全チャット */
+.global-chat-messages{height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#f8fafc;padding:8px;margin:10px 0}
+.chat-message{padding:7px 8px;border-bottom:1px solid #e8edf3;font-size:12px;overflow-wrap:anywhere}.chat-message:last-child{border-bottom:0}.chat-message-head{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}.chat-message-name{font-weight:800;color:#326ba8}.chat-message-time{font-size:10px;color:#8a97a8;white-space:nowrap}.chat-message-body{white-space:pre-wrap;line-height:1.5}
+.global-chat-form{display:flex;gap:7px}.global-chat-form input{flex:1;min-width:0;padding:11px;border:1px solid var(--line);border-radius:9px;font-size:14px}.global-chat-form button{flex-shrink:0}.chat-status{margin:7px 0 0}.chat-card{scroll-margin-top:10px}
+@media(max-width:390px){.settings-menu{grid-template-columns:1fr}.settings-panel{padding:12px}.global-chat-form button{padding:10px 9px}}
+
+.chat-report-button{padding:3px 7px;margin-top:4px;font-size:10px;background:#fff;color:#8a5960;border:1px solid #e5c7ca;box-shadow:none}

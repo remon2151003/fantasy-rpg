@@ -62,15 +62,15 @@ return data;
 let state=createState();
 const consumableData={healingPotion:{name:'回復薬',emoji:'🧪',desc:'HPを35回復する',effect:'heal',value:35},gentleJelly:{name:'優しい味のゼリー',emoji:'🍮',desc:'使用時、50%の確率で攻撃力が永続的に+1。外れても消費される。',effect:'permanentAtk',value:1}};
 const enemies=[
-{name:'スライム',emoji:'🟢',desc:'ぷるぷるした小さな魔物',area:'grassland',hp:24,atk:5,xp:12,gold:5,drop:'スライムゼリー',chance:3,herbChance:.3},
-{name:'ゴブリン',emoji:'👺',desc:'小ずるい森の魔物',area:'grassland',hp:38,atk:8,xp:19,gold:9,drop:'ゴブリンの牙',chance:.3,herbChance:.3},
-{name:'ワイルドウルフ',emoji:'🐺',desc:'素早い森の狩人',area:'grassland',hp:68,atk:10,xp:28,gold:13,drop:'魔獣の毛皮',chance:.3,herbChance:.3},
-{name:'トレント',emoji:'🌳',desc:'森に根を張る木の魔物',area:'grassland',hp:49,atk:9,xp:24,gold:11,drop:'木の棒',chance:.3,herbChance:.3},
-{name:'スピアー',emoji:'🐝',desc:'毒針を持つ危険な魔物',area:'grassland',hp:71,atk:11,xp:34,gold:18,drop:'小さな針',chance:.3,herbChance:.3},
-{name:'石ゴーレム',emoji:'🪨',desc:'鉱脈の浅い場所を守る石の巨人',area:'mine',hp:120,atk:16,xp:50,gold:30,drop:'石',chance:.3,herbChance:.3},
-{name:'鉄ゴーレム',emoji:'⚙️',desc:'硬い鉄の体を持つゴーレム',area:'mine',hp:190,atk:23,xp:75,gold:45,drop:'鉄鉱石',chance:.3,herbChance:.3},
-{name:'金ゴーレム',emoji:'🟡',desc:'黄金に輝く希少なゴーレム',area:'mine',hp:280,atk:31,xp:110,gold:80,drop:'金鉱石',chance:.3,herbChance:.3},
-{name:'ダイヤゴーレム',emoji:'💎',desc:'ダイヤモンドの結晶で覆われた強敵',area:'mine',hp:420,atk:42,xp:170,gold:130,drop:'ダイヤモンド',chance:.3,herbChance:.3},
+{name:'スライム',emoji:'🟢',desc:'ぷるぷるした小さな魔物',area:'grassland',hp:24,atk:5,xp:12,gold:5,drop:'スライムゼリー',chance:1,herbChance:.3},
+{name:'ゴブリン',emoji:'👺',desc:'小ずるい森の魔物',area:'grassland',hp:38,atk:8,xp:19,gold:9,drop:'ゴブリンの牙',chance:.8,herbChance:.3},
+{name:'ワイルドウルフ',emoji:'🐺',desc:'素早い森の狩人',area:'grassland',hp:48,atk:10,xp:25,gold:12,drop:'魔獣の毛皮',chance:.8,herbChance:.3},
+{name:'トレント',emoji:'🌳',desc:'森に根を張る木の魔物',area:'grassland',hp:58,atk:9,xp:28,gold:14,drop:'木の棒',chance:.9,herbChance:.3},
+{name:'スピアー',emoji:'🐝',desc:'毒針を持つ危険な魔物',area:'grassland',hp:42,atk:11,xp:27,gold:13,drop:'小さな針',chance:.9,herbChance:.3},
+{name:'石ゴーレム',emoji:'🪨',desc:'鉱脈の浅い場所を守る石の巨人',area:'mine',hp:120,atk:16,xp:50,gold:30,drop:'石',chance:.9,herbChance:.3},
+{name:'鉄ゴーレム',emoji:'⚙️',desc:'硬い鉄の体を持つゴーレム',area:'mine',hp:190,atk:23,xp:75,gold:45,drop:'鉄鉱石',chance:.85,herbChance:.3},
+{name:'金ゴーレム',emoji:'🟡',desc:'黄金に輝く希少なゴーレム',area:'mine',hp:280,atk:31,xp:110,gold:80,drop:'金鉱石',chance:.8,herbChance:.3},
+{name:'ダイヤゴーレム',emoji:'💎',desc:'ダイヤモンドの結晶で覆われた強敵',area:'mine',hp:420,atk:42,xp:170,gold:130,drop:'ダイヤモンド',chance:.75,herbChance:.3},
 {name:'レインボーゴーレム',emoji:'🌈',desc:'七色に輝く伝説のゴーレム。非常に珍しい存在',area:'mine',hp:700,atk:55,xp:350,gold:500,rainbow:true,herbChance:.5}
 ];
 const mapAreas={grassland:{name:'はじまりの草原',title:'🌿 はじまりの草原',description:'スライムやゴブリン、ワイルドウルフ、トレント、スピアーを討伐しよう。'},mine:{name:'古代の鉱脈',title:'⛏️ 古代の鉱脈',description:'石・鉄・金・ダイヤのゴーレムが鉱脈を守っている。'}};
@@ -93,7 +93,7 @@ const recipes=[
 {name:'ダイヤの盾',slot:'subweapon',rarity:'Epic',atk:0,def:22,enhanceMaterial:'ダイヤモンド',cost:{'ダイヤモンド':6,'金鉱石':2},desc:'強固なダイヤモンドの盾'},
 {name:'獣皮の胸当て',slot:'armor',rarity:'Rare',atk:0,def:6,enhanceMaterial:'魔獣の毛皮',cost:{'魔獣の毛皮':3,'ゴブリンの牙':2},desc:'森の獣皮をなめした防具'}
 ];
-const consumableRecipes=[{id:'healingPotion',name:'回復薬',emoji:'🧪',desc:'HPを35回復する消耗品',cost:{'薬草':3},amount:1},{id:'gentleJelly',name:'優しい味のゼリー',emoji:'🍮',desc:'使用時50%で攻撃力が永続的に+1（外れても消費）',cost:{'スライムゼリー':6},amount:1}];
+const consumableRecipes=[{id:'healingPotion',name:'回復薬',emoji:'🧪',desc:'HPを35回復する消耗品',cost:{'薬草':3},amount:1},{id:'gentleJelly',name:'優しい味のゼリー',emoji:'🍮',desc:'使用時50%で攻撃力が永続的に+1（外れても消費）',cost:{'スライムゼリー':10},amount:1}];
 const enhancementCosts=[{gold:100,material:2},{gold:200,material:3},{gold:300,material:4},{gold:500,material:5},{gold:800,material:6},{gold:1000,material:7},{gold:1500,material:8},{gold:2000,material:9},{gold:3000,material:10},{gold:5000,material:15}];
 const enhancementRates=[100,100,100,90,80,75,65,50,40,30];
 
@@ -315,11 +315,6 @@ const element=document.getElementById('battleLog');if(!element)return;element.in
 logs.forEach(entry=>{const div=document.createElement('div');if(entry.type==='drop'){div.className='drop-log';const title=document.createElement('div');title.className='drop-title';title.textContent='✦ ITEM GET! ✦';const item=document.createElement('div');item.className='drop-item';item.textContent='🎁 '+entry.name+' × '+entry.count;div.appendChild(title);div.appendChild(item);}else{if(entry.type==='crit'||entry.type==='damage'||entry.type==='skill')div.className=entry.type;div.textContent=entry.text;}element.appendChild(div);});
 }
 function enterArea(areaId){
-        // 古代の鉱脈はレベル6以上で解放
-    if (areaId === 'mine' && state.level <= 5) {
-        alert('古代の鉱脈は冒険者レベル6から解放されます！');
-        return;
-    }
     if(!mapAreas[areaId]){alert('このエリアはまだ解放されていません。');return;}
     if(turnLocked){alert('現在の戦闘が終了するまで移動できません。');return;}
     if(enemy&&enemy.currentHp>0){
@@ -586,6 +581,37 @@ consumeMaterials(recipe.cost);state.gear.push({name:recipe.name,rarity:recipe.ra
 function equip(index){
 const gear=state.gear[index];if(!gear)return;const slot=gear.slot||inferSlot(gear);if(!slotNames[slot])return;state.equipment[slot]=index;save();render();log(gear.name+'を'+slotNames[slot]+'に装備した！');if(gear.name==='虹玉')log('🌈 虹玉の効果発動！ アイテムドロップ率が1.5倍になった！');
 }
+function getDismantleYield(gear){
+    const rarityYield={Common:1,Uncommon:2,Rare:3,Epic:4,Legendary:5,Mythic:6};
+    return rarityYield[gear.rarity]||1;
+}
+function dismantleGear(index){
+    const gear=state.gear[index];
+    if(!gear)return;
+    const slot=gear.slot||inferSlot(gear);
+    if(state.equipment[slot]===index){alert('装備中のアイテムは分解できません。先に別の装備へ変更してください。');return;}
+    const material=getGearMaterial(gear);
+    const amount=getDismantleYield(gear);
+    if(!confirm(`${gear.name}を分解しますか？\n${material} × ${amount}個を獲得します。\nこの操作は取り消せません。`))return;
+    state.mats[material]=(state.mats[material]||0)+amount;
+    state.gear.splice(index,1);
+    for(const key of Object.keys(state.equipment)){
+        if(state.equipment[key]===index)state.equipment[key]=null;
+        else if(Number.isInteger(state.equipment[key])&&state.equipment[key]>index)state.equipment[key]--;
+    }
+    log('♻️ '+gear.name+'を分解！ '+material+' × '+amount+'個を獲得した。');
+    save();render();
+}
+function renderDismantle(){
+    const area=document.getElementById('dismantleList');if(!area)return;
+    const list=state.gear.map((gear,index)=>({gear,index})).filter(({gear,index})=>state.equipment[gear.slot||inferSlot(gear)]!==index);
+    if(!list.length){area.innerHTML='<div class="empty">分解できる装備がありません。装備中のアイテムは表示されません。</div>';return;}
+    area.innerHTML=list.map(({gear,index})=>{
+        const material=getGearMaterial(gear),amount=getDismantleYield(gear);
+        return `<div class="item dismantle-item"><div><div class="itemname">${gear.name} <span class="rarity ${gear.rarity||'Common'}">${gear.rarity||'Common'}</span></div><div class="muted">分解報酬：${material} × ${amount}個</div></div><button class="secondary dismantle-button" onclick="dismantleGear(${index})">分解</button></div>`;
+    }).join('');
+}
+
 function setCraftFilter(filter){if(!slotNames[filter])return;craftFilter=filter;document.querySelectorAll('.craft-category-button').forEach(button=>button.classList.toggle('active',button.dataset.craftFilter===filter));renderCraftRecipes();}
 function renderCraftRecipes(){
 const area=document.getElementById('recipeList');if(!area)return;const filtered=recipes.map((recipe,index)=>({recipe,index})).filter(({recipe})=>recipe.slot===craftFilter);
@@ -597,20 +623,6 @@ document.getElementById('lv').textContent=state.level;document.getElementById('g
 document.getElementById('hpText').textContent=state.hp+' / '+state.maxHp;document.getElementById('hpBar').style.width=Math.min(100,state.hp/state.maxHp*100)+'%';
 document.getElementById('xpText').textContent=state.xp+' / '+state.level*30;document.getElementById('xpBar').style.width=Math.min(100,state.xp/(state.level*30)*100)+'%';
 document.getElementById('atk').textContent=totalAtk();document.getElementById('def').textContent=totalDef();document.getElementById('crit').textContent='5%';
- // 登録したプレイヤー名を画面に表示
-const playerName = window.playerName ||
-  localStorage.getItem('ffrpg_username') ||
-  '冒険者';
-
-const homeName = document.getElementById('playerNameHome');
-const statusName = document.getElementById('playerNameStatus');
-const battleName = document.getElementById('playerNameBattle');
-
-if (homeName) homeName.textContent = playerName;
-if (statusName) statusName.textContent = playerName;
-if (battleName) battleName.textContent = playerName;
-const battleNameLabel = document.getElementById('playerNameBattleLabel');
-if (battleNameLabel) battleNameLabel.textContent = playerName; 
 const mainWeapon=equippedGear('weapon');document.getElementById('weaponTag').textContent=mainWeapon?.name||'なし';
 const restHpText=document.getElementById('restHpText'),restButton=document.getElementById('restButton');
 if(restHpText)restHpText.textContent=state.hp+' / '+state.maxHp;
@@ -647,9 +659,104 @@ document.getElementById('consumableRecipeList').innerHTML=consumableRecipes.map(
 renderCraftRecipes();document.querySelectorAll('.craft-category-button').forEach(button=>button.classList.toggle('active',button.dataset.craftFilter===craftFilter));
 document.getElementById('equipped').innerHTML=Object.keys(slotNames).map(slot=>{const gear=equippedGear(slot);return `<div class="equipment-slot"><div class="slot-title">${slotNames[slot]}</div><div class="itemname">${gear?gear.name+' +'+getEnhancementLevel(gear):'未装備'}</div><div class="muted">ATK +${gear?.atk||0} / DEF +${gear?.def||0}</div>${getGearEffectText(gear)?'<div class="muted">'+getGearEffectText(gear)+'</div>':''}</div>`;}).join('');
 renderEnhancement();
-
+renderDismantle();
+renderPlayerProfile();
 renderLog();
 }
+let currentRanking='level';
+let chatRefreshTimer=null;
+function openSettings(){
+    const overlay=document.getElementById('settingsOverlay');if(!overlay)return;
+    overlay.hidden=false;showSettingsPage('profile');renderPlayerProfile();
+}
+function closeSettings(){const overlay=document.getElementById('settingsOverlay');if(overlay)overlay.hidden=true;}
+function showSettingsPage(page){
+    ['profile','ranking','game','account'].forEach(key=>{
+        const panel=document.getElementById('settings'+key.charAt(0).toUpperCase()+key.slice(1));
+        if(panel)panel.hidden=key!==page;
+    });
+    document.querySelectorAll('.settings-menu-button').forEach(button=>button.classList.toggle('active',button.dataset.settingsPage===page));
+    if(page==='profile')renderPlayerProfile();
+    if(page==='ranking')loadRanking(currentRanking);
+}
+function renderPlayerProfile(){
+    const name=window.rpgPlayerName||localStorage.getItem('ffrpg_username')||'プレイヤー';
+    const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+    set('profilePlayerName',name);set('profileLevel',state.level);set('profileKills',state.kills);set('profileGold',state.gold+' G');set('profileEquipment',equippedSummary());
+}
+async function loadRanking(type='level'){
+    currentRanking=type;
+    document.querySelectorAll('[data-ranking]').forEach(button=>button.classList.toggle('active',button.dataset.ranking===type));
+    const area=document.getElementById('rankingList');if(!area)return;
+    const client=window.rpgSupabase;
+    if(!client){area.innerHTML='<div class="empty">ランキングに接続できません。</div>';return;}
+    area.innerHTML='<div class="empty">ランキングを読み込んでいます...</div>';
+    const column=type==='kills'?'kills':'level';
+    const {data,error}=await client.from('player_rankings').select('username,level,kills').order(column,{ascending:false}).limit(50);
+    if(error){area.innerHTML='<div class="empty">ランキングを取得できません。Supabaseの設定SQLを実行してください。</div>';return;}
+    if(!data||!data.length){area.innerHTML='<div class="empty">まだランキングデータがありません。</div>';return;}
+    area.innerHTML=data.map((row,index)=>`<div class="ranking-row"><div class="ranking-rank">${index+1}位</div><div class="ranking-player">${escapeHTML(row.username||'プレイヤー')}</div><div class="ranking-value">${type==='kills'?'討伐 '+Number(row.kills||0):'Lv.'+Number(row.level||1)}</div></div>`).join('');
+}
+async function reportGlobalChatMessage(messageId){
+    if(!confirm('この投稿を運営に通報しますか？'))return;
+    const client=window.rpgSupabase;if(!client)return;
+    const {data:{session}}=await client.auth.getSession();
+    if(!session){alert('ログインしてください。');return;}
+    const {error}=await client.from('global_chat_reports').insert({message_id:messageId,reporter_id:session.user.id});
+    if(error){alert(error.code==='23505'?'この投稿はすでに通報済みです。':'通報できませんでした。');return;}
+    alert('通報を受け付けました。確認できるよう運営に記録しました。');
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function initGlobalChat(){
+    const form=document.getElementById('globalChatForm');if(!form||form.dataset.ready==='1')return;form.dataset.ready='1';
+    const input=document.getElementById('globalChatInput');
+    form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const message=input.value.trim();const status=document.getElementById('globalChatStatus');
+        if(!message)return;
+        if(message.length>300){status.textContent='メッセージは300文字以内にしてください。';return;}
+        const client=window.rpgSupabase;
+        if(!client){status.textContent='チャットに接続できません。';return;}
+        const {data:{session}}=await client.auth.getSession();
+        if(!session){status.textContent='ログインしてください。';return;}
+        status.textContent='送信中...';
+        const {error}=await client.from('global_chat_messages').insert({user_id:session.user.id,message});
+        if(error){status.textContent='投稿できませんでした。少し待ってから再度お試しください。';return;}
+        input.value='';status.textContent='投稿しました。';await loadGlobalChat();
+    });
+    loadGlobalChat();
+    if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+    chatRefreshTimer=setInterval(loadGlobalChat,10000);
+}
+async function loadGlobalChat(){
+    const area=document.getElementById('globalChatMessages');if(!area)return;
+    const client=window.rpgSupabase;if(!client){area.innerHTML='<div class="empty">チャットに接続できません。</div>';return;}
+    const {data,error}=await client.from('global_chat_messages').select('id,message,created_at,username').order('created_at',{ascending:false}).limit(50);
+    if(error){area.innerHTML='<div class="empty">チャットの準備がまだ完了していません。設定SQLを実行してください。</div>';return;}
+    if(!data||!data.length){area.innerHTML='<div class="empty">まだ投稿はありません。最初のメッセージを送ってみましょう！</div>';return;}
+    const wasNearBottom=area.scrollHeight-area.scrollTop-area.clientHeight<45;
+    area.replaceChildren();
+    data.reverse().forEach(row=>{
+        const message=document.createElement('div');message.className='chat-message';
+        const head=document.createElement('div');head.className='chat-message-head';
+        const name=document.createElement('span');name.className='chat-message-name';name.textContent=row.username||'プレイヤー';
+        const time=document.createElement('time');time.className='chat-message-time';const date=new Date(row.created_at);time.textContent=date.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+        const body=document.createElement('div');body.className='chat-message-body';body.textContent=row.message;
+        const report=document.createElement('button');report.type='button';report.className='chat-report-button';report.textContent='通報';report.addEventListener('click',()=>reportGlobalChatMessage(row.id));
+        head.append(name,time);message.append(head,body,report);area.appendChild(message);
+    });
+    if(wasNearBottom)area.scrollTop=area.scrollHeight;
+}
+document.getElementById('settingsOverlay')?.addEventListener('click',event=>{if(event.target.id==='settingsOverlay')closeSettings();});
+document.getElementById('settingsLogoutButton')?.addEventListener('click',async()=>{
+    if(!confirm('ログアウトしますか？最新のセーブを保存してからログアウトします。'))return;
+    const client=window.rpgSupabase;if(!client)return;
+    await client.auth.signOut();location.reload();
+});
+window.addEventListener('keydown',event=>{if(event.key==='Escape')closeSettings();});
+window.addEventListener('rpg-account-ready',initGlobalChat);
+if(window.rpgSupabase)initGlobalChat();
+
 if(enemy){turnLocked=false;render();log(enemy.name+'が目の前にいる。戦闘を再開しよう！');}
 else{currentArea=state.currentArea||'grassland';newEnemy();}
 log('草原の風が吹いている……冒険を始めよう！');

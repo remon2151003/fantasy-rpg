@@ -20,14 +20,6 @@
     status.classList.toggle('error', error);
   }
   function normalizedName(value) { return value.trim().normalize('NFKC').toLowerCase(); }
- // ログイン中のプレイヤー名をゲーム本体から使えるようにする
-function setPlayerName(value) {
-  const name = String(value || '').trim();
-  if (!name) return;
-
-  window.playerName = name;
-  localStorage.setItem('ffrpg_username', name);
-}
   async function fakeEmail(value) { const bytes = new TextEncoder().encode(normalizedName(value)); const digest = await crypto.subtle.digest('SHA-256', bytes); const hex = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2,'0')).join(''); return 'u-' + hex + '@players.rpg.invalid'; }
   async function sha256(value) {
     const bytes = new TextEncoder().encode(value);
@@ -61,11 +53,19 @@ function setPlayerName(value) {
     if (data && data.save_data) localStorage.setItem('ffrpg_save', JSON.stringify(data.save_data));
     else localStorage.removeItem('ffrpg_save');
   }
+  async function syncPlayerProfile(name) {
+    const cleanName = String(name || '').trim();
+    if (!session || !cleanName) return;
+    window.rpgPlayerName = cleanName;
+    localStorage.setItem('ffrpg_username', cleanName);
+    const { error } = await supabase.from('player_public_profiles').upsert({ user_id: session.user.id, username: cleanName }, { onConflict: 'user_id' });
+    if (error) console.warn('公開プロフィールの保存に失敗しました:', error.message);
+  }
   async function login(name, pass) {
     const { data, error } = await supabase.auth.signInWithPassword({ email: await fakeEmail(name), password: pass });
     if (error) throw new Error('名前またはパスワードが正しくありません。');
     session = data.session;
-    setPlayerName(name);
+    await syncPlayerProfile(name);
     await loadCloudSave();
     await loadGameScript();
   }
@@ -77,7 +77,7 @@ function setPlayerName(value) {
     const { error: loginError } = await supabase.auth.signInWithPassword({ email: await fakeEmail(name), password: pass });
     if (loginError) throw loginError;
     session = (await supabase.auth.getSession()).data.session;
-    setPlayerName(name);
+    await syncPlayerProfile(name);
     document.getElementById('recoveryCodeValue').textContent = code;
     document.getElementById('recoveryNotice').hidden = false;
     message('登録しました。復旧コードを必ず控えてください。');
@@ -113,7 +113,8 @@ function setPlayerName(value) {
     await loadCloudSave();
     await loadGameScript();
   });
-  document.getElementById('logoutButton').addEventListener('click', async () => {
+  const legacyLogoutButton = document.getElementById('logoutButton');
+  if (legacyLogoutButton) legacyLogoutButton.addEventListener('click', async () => {
     if (!confirm('ログアウトしますか？最新のセーブを保存してからログアウトします。')) return;
     await saveQueue;
     await supabase.auth.signOut();
@@ -179,13 +180,16 @@ function setPlayerName(value) {
     return;
   }
   supabase = window.supabase.createClient(config.url, config.anonKey);
+  window.rpgSupabase = supabase;
   (async () => {
     const { data } = await supabase.auth.getSession();
     session = data.session;
     if (session) {
-       // 保存済みのプレイヤー名を復元
-setPlayerName(localStorage.getItem('ffrpg_username') || '');
-      try { await loadCloudSave(); await loadGameScript(); }
+      try {
+        const { data: profile } = await supabase.from('player_public_profiles').select('username').eq('user_id', session.user.id).maybeSingle();
+        if (profile?.username) { window.rpgPlayerName = profile.username; localStorage.setItem('ffrpg_username', profile.username); }
+        await loadCloudSave(); await loadGameScript();
+      }
       catch (error) { message('オンラインセーブを読み込めませんでした。通信状態を確認してください。', true); gate.hidden = false; document.body.classList.add('account-locked'); }
     } else {
       gate.hidden = false;

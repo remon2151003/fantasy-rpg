@@ -634,13 +634,16 @@ async function dismantleGear(index){
     const slot=gear.slot||inferSlot(gear);
     if(state.equipment[slot]===index){alert('装備中のアイテムは分解できません。先に別の装備へ変更してください。');return;}
     const amount=getDismantleYield(gear);
-    const secure=!!gear.secureId;
-    const message=secure?`${gear.name}を分解しますか？\n星のカケラ × ${amount}個を獲得します。\nこの操作は取り消せません。`:`${gear.name}を分解しますか？\nこの装備は旧セーブ由来のため、星のカケラは獲得できません。\nこの操作は取り消せません。`;
-    if(!confirm(message))return;
-    if(secure){
-      try{const result=await window.rpgSecureApi({action:'dismantle',inventoryId:gear.secureId,fragments:amount});applySecureWallet(result.wallet);state.secureGachaIds=state.secureGachaIds.filter(id=>id!==gear.secureId);}
-      catch(error){alert(error.message||'サーバーで分解を確認できませんでした。');return;}
+    if(!gear.secureId){
+      try{
+        await refreshSecureGacha(false,true);
+      }catch(error){alert('装備のサーバー同期に失敗しました。時間をおいて再度お試しください。');return;}
     }
+    const secure=!!gear.secureId;
+    if(!secure){alert('この装備はサーバー側で確認できません。旧装備の移行が完了していない可能性があります。');return;}
+    if(!confirm(`${gear.name}を分解しますか？\n星のカケラ × ${amount}個を獲得します。\nこの操作は取り消せません。`))return;
+    try{const result=await window.rpgSecureApi({action:'dismantle',inventoryId:gear.secureId,fragments:amount});applySecureWallet(result.wallet);state.secureGachaIds=state.secureGachaIds.filter(id=>id!==gear.secureId);}
+    catch(error){alert(error.message||'サーバーで分解を確認できませんでした。');return;}
     const removedId=ensureGearInstanceId(gear);
     state.gear.splice(index,1);
     delete state.equipmentLevels?.[removedId];
@@ -654,6 +657,7 @@ function getDismantleCandidates(){
         .filter(({gear,index})=>state.equipment[gear.slot||inferSlot(gear)]!==index);
 }
 async function dismantleGearBatch(rarity='all'){
+    try{await refreshSecureGacha(false,true);}catch(error){alert('装備のサーバー同期に失敗しました。');return;}
     const candidates=getDismantleCandidates().filter(({gear})=>rarity==='all'||(gear.rarity||'Common')===rarity);
     if(!candidates.length){alert('分解できる対象装備がありません。');return;}
     const fragments=candidates.reduce((sum,{gear})=>sum+(gear.secureId?getDismantleYield(gear):0),0);
@@ -661,7 +665,7 @@ async function dismantleGearBatch(rarity='all'){
     const label=rarity==='all'?'すべて':rarity;
     let message=`${label}の装備 ${candidates.length}個を一括分解しますか？\n`;
     message+=`獲得予定：星のカケラ × ${fragments}個`;
-    if(legacyCount)message+=`\n※旧セーブ由来の${legacyCount}個は星のカケラ獲得対象外です。`;
+    if(legacyCount){alert(`サーバー未同期の装備が${legacyCount}個あります。旧装備の移行が完了してから、もう一度お試しください。`);return;}
     message+='\nこの操作は取り消せません。';
     if(!confirm(message))return;
 
@@ -710,7 +714,7 @@ function renderDismantle(){
     if(!list.length){area.innerHTML=html+'<div class="empty">分解できる装備がありません。装備中のアイテムは表示されません。</div>';return;}
     html+=list.map(({gear,index})=>{
         const amount=getDismantleYield(gear);
-        const reward=gear.secureId?`✨ 星のカケラ × ${amount}個`:'旧セーブ由来・星のカケラ対象外';
+        const reward=gear.secureId?`✨ 星のカケラ × ${amount}個`:'サーバー同期待ち';
         return `<div class="item dismantle-item"><div><div class="itemname">${gear.name} <span class="rarity ${gear.rarity||'Common'}">${gear.rarity||'Common'}</span></div><div class="muted">分解報酬：${reward}</div></div><button class="secondary dismantle-button" onclick="dismantleGear(${index})">分解</button></div>`;
     }).join('');
     area.innerHTML=html;
@@ -841,23 +845,50 @@ async function exchangeGachaItem(key){
  const cost=key==='christmasTree'?200:60;
  if(state.gachaTickets<cost){alert(`交換チケットが足りません。必要：${cost}枚／所持：${state.gachaTickets}枚`);return;}
  if(!confirm(`${item.name}と交換しますか？\n交換チケットを${cost}枚使用します。`))return;
- try{const data=await window.rpgSecureApi({action:'exchange',key});applySecureWallet(data.wallet);await refreshSecureGacha(false);log('🎟️ 交換所で'+item.name+'を獲得した！');save();render();alert(item.name+'を獲得しました！バッグで確認できます。');}
+ try{const data=await window.rpgSecureApi({action:'exchange',key});applySecureWallet(data.wallet);await refreshSecureGacha(false,true);log('🎟️ 交換所で'+item.name+'を獲得した！');save();render();alert(item.name+'を獲得しました！バッグで確認できます。');}
  catch(error){alert(error.message||'交換できませんでした。');}
 }
 function applySecureWallet(wallet){if(!wallet)return;state.starFragments=Math.max(0,Number(wallet.star_fragments)||0);state.gachaTickets=Math.max(0,Number(wallet.exchange_tickets)||0);}
-async function refreshSecureGacha(alsoRender=true){
- if(typeof window.rpgSecureApi!=='function')return;
+function sameGearDefinition(a,b){
+ return !!a&&!!b&&(a.name||'')===(b.name||'')&&(a.rarity||'Common')===(b.rarity||'Common')&&(a.slot||inferSlot(a))===(b.slot||inferSlot(b));
+}
+async function refreshSecureGacha(alsoRender=true,throwOnError=false){
+ if(typeof window.rpgSecureApi!=='function')return false;
  try{
-  const data=await window.rpgSecureApi({action:'wallet'});applySecureWallet(data.wallet);
-  const known=new Set(state.secureGachaIds||[]);
-  for(const row of (data.inventory||[]).reverse()){
-   if(known.has(row.id))continue;
+  // 旧セーブ装備の移行はサーバーが player_saves.save_data を直接読み取って行う。
+  await window.rpgSecureApi({action:'migrate_legacy'});
+  const data=await window.rpgSecureApi({action:'wallet'});
+  applySecureWallet(data.wallet);
+  const rows=(data.inventory||[]).slice().reverse();
+  const serverIds=new Set();
+  for(const row of rows){
+   if(!row?.id||!row.item)continue;
+   serverIds.add(row.id);
    const reward={...row.item,secureId:row.id};
-   addGachaReward(reward);known.add(row.id);
+   const kind=getGachaRewardKind(reward);
+   if(kind==='gear'){
+    // IDだけ保存済みでも、バッグに実物がなければ必ず復元する。
+    let existing=state.gear.find(item=>item.secureId===row.id);
+    if(!existing){
+     // 移行対象の旧装備とサーバー行を照合し、既存個体にIDを付与して二重追加を防ぐ。
+     existing=state.gear.find(item=>!item.secureId&&sameGearDefinition(item,reward));
+     if(existing){existing.secureId=row.id;}
+     else addGachaReward(reward);
+    }
+   }else{
+    const known=new Set(state.secureGachaIds||[]);
+    if(!known.has(row.id))addGachaReward(reward);
+   }
   }
-  state.secureGachaIds=[...known];
+  // DBに残っているIDだけを保持。古いローカルIDのせいで復元が止まる問題を解消。
+  state.secureGachaIds=[...serverIds];
   if(alsoRender){save();render();}
- }catch(error){console.warn('ガチャ残高の同期に失敗:',error);}
+  return true;
+ }catch(error){
+  console.warn('ガチャ残高の同期に失敗:',error);
+  if(throwOnError)throw error;
+  return false;
+ }
 }
 async function checkDeveloperAccess(){
  const button=document.getElementById('developerMenuButton');if(!button||typeof window.rpgSecureApi!=='function')return;
